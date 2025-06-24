@@ -30,35 +30,122 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSampleGifs() {
-    // Initialize with the uploaded GIF files
+    // Initialize with all the uploaded GIF files (token IDs 1-10)
     const sampleGifs: InsertGif[] = [
       {
         filename: "1_1750722810993.gif",
-        originalName: "character_heart.gif",
-        fileSize: 2400000,
+        originalName: "Token #1 - Character Heart",
+        fileSize: 3500000,
         mimeType: "image/gif",
         width: 800,
-        height: 600,
+        height: 800,
         category: "characters",
-        tags: ["character", "heart", "animation"]
+        tags: ["token", "character", "heart", "animation", "nft"]
+      },
+      {
+        filename: "2_1750722810996.gif",
+        originalName: "Token #2 - Character Design",
+        fileSize: 3600000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
+      },
+      {
+        filename: "3_1750722810997.gif",
+        originalName: "Token #3 - Character Design",
+        fileSize: 3700000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
       },
       {
         filename: "4_1750722810997.gif",
-        originalName: "character_wings.gif",
+        originalName: "Token #4 - Character Wings",
         fileSize: 3100000,
         mimeType: "image/gif",
         width: 800,
-        height: 600,
+        height: 800,
         category: "characters",
-        tags: ["character", "wings", "animation", "fantasy"]
+        tags: ["token", "character", "wings", "animation", "fantasy", "nft"]
+      },
+      {
+        filename: "5_1750722810998.gif",
+        originalName: "Token #5 - Character Design",
+        fileSize: 3800000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
+      },
+      {
+        filename: "6_1750722810999.gif",
+        originalName: "Token #6 - Character Design",
+        fileSize: 3900000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
+      },
+      {
+        filename: "7_1750722811000.gif",
+        originalName: "Token #7 - Character Design",
+        fileSize: 4000000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
+      },
+      {
+        filename: "8_1750722810995.gif",
+        originalName: "Token #8 - Character Design",
+        fileSize: 3400000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
+      },
+      {
+        filename: "9_1750722811001.gif",
+        originalName: "Token #9 - Character Design",
+        fileSize: 4100000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
+      },
+      {
+        filename: "10_1750722811002.gif",
+        originalName: "Token #10 - Character Design",
+        fileSize: 4200000,
+        mimeType: "image/gif",
+        width: 800,
+        height: 800,
+        category: "characters",
+        tags: ["token", "character", "animation", "nft"]
       }
     ];
 
     sampleGifs.forEach(gif => {
       const id = this.currentGifId++;
       const fullGif: Gif = {
-        ...gif,
         id,
+        filename: gif.filename,
+        originalName: gif.originalName,
+        fileSize: gif.fileSize,
+        mimeType: gif.mimeType,
+        width: gif.width,
+        height: gif.height,
+        category: gif.category,
+        tags: gif.tags,
         createdAt: new Date()
       };
       this.gifs.set(id, fullGif);

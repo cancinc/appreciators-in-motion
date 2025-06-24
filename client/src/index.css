@@ -31,28 +31,29 @@
 }
 
 .dark {
-  --background: hsl(224, 71.4%, 4.1%);
-  --foreground: hsl(210, 20%, 98%);
-  --muted: hsl(215, 27.9%, 16.9%);
-  --muted-foreground: hsl(217.9, 10.6%, 64.9%);
-  --popover: hsl(224, 71.4%, 4.1%);
-  --popover-foreground: hsl(210, 20%, 98%);
-  --card: hsl(224, 71.4%, 4.1%);
-  --card-foreground: hsl(210, 20%, 98%);
-  --border: hsl(215, 27.9%, 16.9%);
-  --input: hsl(215, 27.9%, 16.9%);
-  --primary: hsl(210, 20%, 98%);
-  --primary-foreground: hsl(220.9, 39.3%, 11%);
-  --secondary: hsl(215, 27.9%, 16.9%);
-  --secondary-foreground: hsl(210, 20%, 98%);
-  --accent: hsl(215, 27.9%, 16.9%);
-  --accent-foreground: hsl(210, 20%, 98%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(210, 20%, 98%);
-  --ring: hsl(216, 12.2%, 83.9%);
-  --chart-1: hsl(220, 70%, 50%);
+  /* Replit-inspired dark theme */
+  --background: hsl(222, 20%, 11%);
+  --foreground: hsl(215, 20%, 85%);
+  --muted: hsl(222, 20%, 15%);
+  --muted-foreground: hsl(215, 10%, 50%);
+  --popover: hsl(222, 20%, 13%);
+  --popover-foreground: hsl(215, 20%, 85%);
+  --card: hsl(222, 20%, 13%);
+  --card-foreground: hsl(215, 20%, 85%);
+  --border: hsl(222, 20%, 18%);
+  --input: hsl(222, 20%, 16%);
+  --primary: hsl(39, 100%, 60%);
+  --primary-foreground: hsl(222, 20%, 11%);
+  --secondary: hsl(222, 20%, 16%);
+  --secondary-foreground: hsl(215, 20%, 85%);
+  --accent: hsl(222, 20%, 18%);
+  --accent-foreground: hsl(215, 20%, 85%);
+  --destructive: hsl(0, 70%, 55%);
+  --destructive-foreground: hsl(215, 20%, 85%);
+  --ring: hsl(39, 100%, 60%);
+  --chart-1: hsl(39, 100%, 60%);
   --chart-2: hsl(160, 60%, 45%);
-  --chart-3: hsl(30, 80%, 55%);
+  --chart-3: hsl(200, 80%, 55%);
   --chart-4: hsl(280, 65%, 60%);
   --chart-5: hsl(340, 75%, 55%);
 }
