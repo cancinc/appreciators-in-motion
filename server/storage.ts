@@ -1,4 +1,6 @@
 import { gifs, users, type Gif, type InsertGif, type User, type InsertUser } from "@shared/schema";
+import fs from 'fs';
+import path from 'path';
 
 export interface IStorage {
   // User methods
@@ -34,9 +36,6 @@ export class MemStorage implements IStorage {
   }
 
   private scanAttachedAssets() {
-    const fs = require('fs');
-    const path = require('path');
-    
     try {
       const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
       
@@ -52,7 +51,8 @@ export class MemStorage implements IStorage {
         
         try {
           const stats = fs.statSync(filePath);
-          const tokenId = filename.split('_')[0];
+          // Extract token ID from filename (works for both "1.gif" and "1_timestamp.gif" formats)
+          const tokenId = filename.split('.')[0].split('_')[0];
           
           const gif: InsertGif = {
             filename,
@@ -80,93 +80,6 @@ export class MemStorage implements IStorage {
     } catch (error) {
       console.error('Error scanning attached_assets:', error);
     }
-  }
-        originalName: "Token #4 - Character Wings",
-        fileSize: 3100000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "wings", "animation", "fantasy", "nft"]
-      },
-      {
-        filename: "5_1750722810998.gif",
-        originalName: "Token #5 - Character Design",
-        fileSize: 3800000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      },
-      {
-        filename: "6_1750722810999.gif",
-        originalName: "Token #6 - Character Design",
-        fileSize: 3900000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      },
-      {
-        filename: "7_1750722811000.gif",
-        originalName: "Token #7 - Character Design",
-        fileSize: 4000000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      },
-      {
-        filename: "8_1750722810995.gif",
-        originalName: "Token #8 - Character Design",
-        fileSize: 3400000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      },
-      {
-        filename: "9_1750722811001.gif",
-        originalName: "Token #9 - Character Design",
-        fileSize: 4100000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      },
-      {
-        filename: "10_1750722811002.gif",
-        originalName: "Token #10 - Character Design",
-        fileSize: 4200000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      }
-    ];
-
-    sampleGifs.forEach(gif => {
-      const id = this.currentGifId++;
-      const fullGif: Gif = {
-        id,
-        filename: gif.filename,
-        originalName: gif.originalName,
-        fileSize: gif.fileSize,
-        mimeType: gif.mimeType,
-        width: gif.width,
-        height: gif.height,
-        category: gif.category,
-        tags: gif.tags,
-        createdAt: new Date()
-      };
-      this.gifs.set(id, fullGif);
-    });
   }
 
   // User methods
