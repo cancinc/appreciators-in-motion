@@ -9,7 +9,7 @@ export interface IStorage {
   // GIF methods
   getAllGifs(): Promise<Gif[]>;
   getGifById(id: number): Promise<Gif | undefined>;
-  getGifsByCategory(category: string): Promise<Gif[]>;
+  getGifsByTokenRange(minToken: number, maxToken: number): Promise<Gif[]>;
   searchGifs(query: string): Promise<Gif[]>;
   createGif(gif: InsertGif): Promise<Gif>;
   deleteGif(id: number): Promise<boolean>;
@@ -30,40 +30,57 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSampleGifs() {
-    // Initialize with all the uploaded GIF files (token IDs 1-10)
-    const sampleGifs: InsertGif[] = [
-      {
-        filename: "1_1750722810993.gif",
-        originalName: "Token #1 - Character Heart",
-        fileSize: 3500000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "heart", "animation", "nft"]
-      },
-      {
-        filename: "2_1750722810996.gif",
-        originalName: "Token #2 - Character Design",
-        fileSize: 3600000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      },
-      {
-        filename: "3_1750722810997.gif",
-        originalName: "Token #3 - Character Design",
-        fileSize: 3700000,
-        mimeType: "image/gif",
-        width: 800,
-        height: 800,
-        category: "characters",
-        tags: ["token", "character", "animation", "nft"]
-      },
-      {
-        filename: "4_1750722810997.gif",
+    this.scanAttachedAssets();
+  }
+
+  private scanAttachedAssets() {
+    const fs = require('fs');
+    const path = require('path');
+    
+    try {
+      const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
+      
+      if (!fs.existsSync(attachedAssetsPath)) {
+        return;
+      }
+
+      const files = fs.readdirSync(attachedAssetsPath);
+      const gifFiles = files.filter((file: string) => file.toLowerCase().endsWith('.gif'));
+
+      gifFiles.forEach((filename: string) => {
+        const filePath = path.join(attachedAssetsPath, filename);
+        
+        try {
+          const stats = fs.statSync(filePath);
+          const tokenId = filename.split('_')[0];
+          
+          const gif: InsertGif = {
+            filename,
+            originalName: `Token #${tokenId}`,
+            fileSize: stats.size,
+            mimeType: "image/gif",
+            category: "characters",
+            tags: ["token", "character", "nft", tokenId]
+          };
+
+          const id = this.currentGifId++;
+          const fullGif: Gif = {
+            ...gif,
+            id,
+            createdAt: new Date()
+          };
+          
+          this.gifs.set(id, fullGif);
+        } catch (error) {
+          console.error(`Error processing ${filename}:`, error);
+        }
+      });
+
+      console.log(`Loaded ${gifFiles.length} GIF files from attached_assets`);
+    } catch (error) {
+      console.error('Error scanning attached_assets:', error);
+    }
+  }
         originalName: "Token #4 - Character Wings",
         fileSize: 3100000,
         mimeType: "image/gif",

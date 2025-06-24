@@ -10,7 +10,7 @@ export const gifs = pgTable("gifs", {
   mimeType: text("mime_type").notNull().default("image/gif"),
   width: integer("width"),
   height: integer("height"),
-  category: text("category").default("uncategorized"),
+  tokenId: integer("token_id"), // The actual token ID from filename
   tags: text("tags").array().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
