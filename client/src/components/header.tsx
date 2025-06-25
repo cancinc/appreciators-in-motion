@@ -20,7 +20,7 @@ export default function Header({ searchQuery, onSearchChange, selectedCount }: H
             <img src={Logo} alt="Logo" className="w-10 h-10" />  {/* Use the imported logo image */}
             <div>
               <h1 className="text-xl font-bold text-foreground">
-                ppreci<span role="img" aria-label="Type A emoji">🅰️</span>tors on the <span className="text-red-600">move</span>
+                Appreci<span role="img" aria-label="Type A emoji">🅰️</span>tors on the <span className="text-red-600">move</span>
               </h1>
               <p className="text-sm text-muted-foreground">take yours home</p>
             </div>
