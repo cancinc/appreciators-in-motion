@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Search, Download, AlertCircle, CheckCircle } from "lucide-react";
+import { Search, Download, AlertCircle, CheckCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Link } from "wouter";
 import GifCard from "@/components/gif-card";
 import type { Gif } from "@shared/schema";
 
@@ -44,7 +45,7 @@ export default function Scraper() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to scrape file');
+        throw new Error(result.error || 'Failed to find your OG Appreciator this time.');
       }
 
       setScrapedFile(result);
@@ -61,12 +62,12 @@ export default function Scraper() {
     }
   };
 
-  // Convert scraped file to Gif format for the card component
+  // Convert found file to Gif format for the card component
   const createGifFromScraped = (scraped: ScrapedFile): Gif => ({
     id: scraped.fileNumber,
     filename: `${scraped.fileNumber}.gif`,
-    originalName: `Scraped Token #${scraped.fileNumber}`,
-    fileSize: 0, // We don't have size info from scraping
+    originalName: `Appreciator #${scraped.fileNumber}`,
+    fileSize: 0, // We don't have size info from the search
     width: 0,
     height: 0,
     category: "scraped",
@@ -80,9 +81,9 @@ export default function Scraper() {
       <div className="space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold">GIF Scraper</h1>
+          <h1 className="text-3xl font-bold"><span role="img" aria-label="Type A emoji">🅰️</span>ppreciate the Motion</h1>
           <p className="text-muted-foreground">
-            Search and download individual GIFs from the collection
+            Search and download individual GIFs from the Appreciators Chapter 1
           </p>
         </div>
 
@@ -94,7 +95,7 @@ export default function Scraper() {
               Search for GIF
             </CardTitle>
             <CardDescription>
-              Enter a number between 1 and 6666 to search for a specific GIF
+              Enter a number between 1 and 6666 to search for a specific Appreciator
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -159,7 +160,7 @@ export default function Scraper() {
               {scrapedFile.success ? (
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
-                    Found GIF #{scrapedFile.fileNumber}
+                    Found Appreciator Ch. 01 #{scrapedFile.fileNumber}
                     {scrapedFile.pngData && " (with static PNG version)"}
                   </p>
                   
@@ -195,13 +196,13 @@ export default function Scraper() {
           </CardHeader>
           <CardContent className="space-y-2">
             <p className="text-sm text-muted-foreground">
-              • Enter a number between 1 and 6666 to search for a specific GIF
+              • Enter a number between 1 and 6666 to search for a specific character
             </p>
             <p className="text-sm text-muted-foreground">
-              • The scraper will download both the GIF and PNG (if available)
+              • The script will download both the GIF and PNG (if available)
             </p>
             <p className="text-sm text-muted-foreground">
-              • Use the bouncing Appreciator logo to toggle between GIF and static versions
+              • Use the bouncing <span role="img" aria-label="Type A emoji">🅰️</span> logo to toggle between GIF and static versions
             </p>
             <p className="text-sm text-muted-foreground">
               • Each search downloads one file at a time (no looping)

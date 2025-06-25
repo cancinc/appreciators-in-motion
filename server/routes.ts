@@ -124,8 +124,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const fetch = (await import('node-fetch')).default;
       const { JSDOM } = await import('jsdom');
       
-      const IPFS_BASE_URL = "https://bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du.ipfs.nftstorage.link";
+      const IPFS_BASE_URL = "https://bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du.ipfs.dweb.link";
       const url = `${IPFS_BASE_URL}/${fileNumber}.html`;
+      
+      console.log(`Attempting to fetch: ${url}`);
       
       const gifPath = path.join(scraperGifDir, `${fileNumber}.gif`);
       const pngPath = path.join(scraperPngDir, `${fileNumber}.png`);
@@ -133,18 +135,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Fetch the HTML page
       const response = await fetch(url, { timeout: 30000 });
       
+      console.log(`Response status: ${response.status} for file ${fileNumber}`);
+      
       if (!response.ok) {
         return res.status(404).json({ 
           fileNumber,
           success: false,
-          error: `File #${fileNumber} not found on server`
+          error: `File #${fileNumber} not found on server (HTTP ${response.status})`
         });
       }
 
       const html = await response.text();
+      console.log(`HTML length: ${html.length} for file ${fileNumber}`);
+      
       const dom = new JSDOM(html);
       const document = dom.window.document;
       const imgTags = document.querySelectorAll('img');
+      
+      console.log(`Found ${imgTags.length} img tags for file ${fileNumber}`);
 
       let gifData = null;
       let pngData = null;
