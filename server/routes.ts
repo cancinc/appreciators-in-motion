@@ -167,36 +167,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const dom = new JSDOM(html);
       const document = dom.window.document;
-      const imgTags = document.querySelectorAll('img');
       
-      console.log(`Found ${imgTags.length} img tags for file ${fileNumber}`);
-
       let gifData = null;
       let pngData = null;
 
-      // Extract base64 image data
-      let pngCandidates = [];
+      // Look for specific elements with src="originalImage" (PNG) and src="gifImage" (GIF)
+      const originalImage = document.querySelector('img[src="originalImage"]');
+      const gifImage = document.querySelector('img[src="gifImage"]');
       
-      for (const img of imgTags) {
-        const src = img.getAttribute('src') || '';
-        console.log(`Image src preview: ${src.substring(0, 100)}...`);
-        
-        if (src.includes('data:image/gif;base64,')) {
-          gifData = src.split('data:image/gif;base64,')[1];
-          console.log(`Found GIF data, length: ${gifData?.length}`);
-        } else if (src.includes('data:image/png;base64,')) {
-          const currentPngData = src.split('data:image/png;base64,')[1];
-          pngCandidates.push(currentPngData);
-          console.log(`Found PNG candidate, length: ${currentPngData?.length}`);
+      console.log(`Found originalImage element: ${!!originalImage}`);
+      console.log(`Found gifImage element: ${!!gifImage}`);
+      
+      // If specific elements not found, fallback to searching all img tags
+      if (!originalImage || !gifImage) {
+        console.log('Specific elements not found, searching all img tags...');
+        const imgTags = document.querySelectorAll('img');
+        console.log(`Found ${imgTags.length} img tags for file ${fileNumber}`);
+
+        for (const img of imgTags) {
+          const src = img.getAttribute('src') || '';
+          console.log(`Image src preview: ${src.substring(0, 100)}...`);
+          
+          if (src.includes('data:image/gif;base64,')) {
+            gifData = src.split('data:image/gif;base64,')[1];
+            console.log(`Found GIF data, length: ${gifData?.length}`);
+          } else if (src.includes('data:image/png;base64,')) {
+            pngData = src.split('data:image/png;base64,')[1];
+            console.log(`Found PNG data, length: ${pngData?.length}`);
+          }
         }
       }
       
-      // Select the largest PNG (static image) - skip the small thumbnail
-      if (pngCandidates.length > 0) {
-        pngData = pngCandidates.reduce((largest, current) => 
-          current.length > largest.length ? current : largest
-        );
-        console.log(`Selected largest PNG, length: ${pngData.length}`);
+      // Extract data from specific elements if found
+      if (originalImage) {
+        const srcData = originalImage.getAttribute('src') || '';
+        if (srcData.includes('data:image/png;base64,')) {
+          pngData = srcData.split('data:image/png;base64,')[1];
+          console.log(`Extracted PNG from originalImage, length: ${pngData.length}`);
+        }
+      }
+      
+      if (gifImage) {
+        const srcData = gifImage.getAttribute('src') || '';
+        if (srcData.includes('data:image/gif;base64,')) {
+          gifData = srcData.split('data:image/gif;base64,')[1];
+          console.log(`Extracted GIF from gifImage, length: ${gifData.length}`);
+        }
       }
       
       // Also check for PNG data in external script files
