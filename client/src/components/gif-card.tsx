@@ -96,7 +96,7 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
         {hasStaticVersion && (
           <div className="absolute top-2 right-2 z-20">
             <button
-              className="h-10 w-10 p-0 bg-background/80 hover:bg-background/90 rounded-lg transition-all duration-200 border border-border/50"
+              className="h-10 w-10 p-0 bg-transparent hover:bg-background/20 rounded-lg transition-all duration-200"
               style={{
                 animation: 'float 1s ease-in-out infinite'
               }}
