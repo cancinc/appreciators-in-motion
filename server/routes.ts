@@ -127,11 +127,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const gifPath = path.join(scraperGifDir, `${fileNumber}.gif`);
       const pngPath = path.join(scraperPngDir, `${fileNumber}.png`);
 
-      // Try multiple IPFS gateways
+      // Use the correct IPFS gateway and format
+      const IPFS_BASE_URL = "https://ipfs.filebase.io/ipfs/bafybeibqunvukim6czvbu2rj3o4yizat7g6tdm7vz5wewclwykgxiv3h6y/html";
       const ipfsGateways = [
-        `https://gateway.pinata.cloud/ipfs/bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du/${fileNumber}.html`,
-        `https://cloudflare-ipfs.com/ipfs/bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du/${fileNumber}.html`,
-        `https://ipfs.io/ipfs/bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du/${fileNumber}.html`
+        `${IPFS_BASE_URL}/${fileNumber}.html`
       ];
 
       let response = null;
