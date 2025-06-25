@@ -61,7 +61,7 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
               <Link href="/scraper">
                 <Button variant={location === "/scraper" ? "default" : "ghost"} size="sm">
                   <Wrench className="h-4 w-4 mr-2" />
-                  Find my Ch. 01 Appreciator
+                  Scraper
                 </Button>
               </Link>
             </nav>
@@ -73,7 +73,7 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
               </Badge>
             )}
 
-             {/* Global Toggle Button (Static) 
+            {/* Global Toggle Button (Static) */}
             <Button 
               variant="outline" 
               size="sm"
@@ -92,12 +92,12 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
                 </>
               )}
             </Button>
-            */}
+            
             {/* Upload Button */}
             <Button variant="outline" size="sm">
               <Upload className="h-4 w-4 mr-2" />
               Upload
-            </Button> 
+            </Button>
           </div>
         </div>
       </div>
