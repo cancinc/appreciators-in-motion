@@ -98,7 +98,12 @@ migrations/      # Database migration files
 ```
 
 ## Changelog
-- June 24, 2025. Initial setup
+- June 25, 2025: Implemented three-way image toggle system for scraped IPFS content
+  - Added scraper functionality to extract GIF, large PNG, and small logo PNG from IPFS pages
+  - Created separate API endpoints: /api/scraped/gifs/, /api/scraped/pngs/, /api/scraped/logos/
+  - Updated frontend components to handle scraped vs gallery images with correct API paths
+  - Successfully scraped multiple tokens (404, 3333, 4444, 5555, 6666) with all three image types
+- June 24, 2025: Initial setup
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
