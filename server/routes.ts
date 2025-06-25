@@ -177,10 +177,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Extract base64 image data
       for (const img of imgTags) {
         const src = img.getAttribute('src') || '';
+        console.log(`Image src preview: ${src.substring(0, 100)}...`);
+        
         if (src.includes('data:image/gif;base64,')) {
           gifData = src.split('data:image/gif;base64,')[1];
+          console.log(`Found GIF data, length: ${gifData?.length}`);
         } else if (src.includes('data:image/png;base64,')) {
           pngData = src.split('data:image/png;base64,')[1];
+          console.log(`Found PNG data, length: ${pngData?.length}`);
+        }
+      }
+      
+      // Also check for PNG data in external script files
+      if (!pngData) {
+        const scriptTags = document.querySelectorAll('script[src]');
+        for (const script of scriptTags) {
+          const src = script.getAttribute('src');
+          if (src && src.includes('ipfs')) {
+            try {
+              console.log(`Fetching external script: ${src}`);
+              const scriptResponse = await fetch(src, { timeout: 10000 });
+              if (scriptResponse.ok) {
+                const scriptContent = await scriptResponse.text();
+                if (scriptContent.includes('data:image/png;base64,')) {
+                  const matches = scriptContent.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
+                  if (matches && matches[1]) {
+                    pngData = matches[1];
+                    console.log(`Found PNG in external script, length: ${pngData.length}`);
+                    break;
+                  }
+                }
+              }
+            } catch (error) {
+              console.log(`Failed to fetch script ${src}: ${error.message}`);
+            }
+          }
         }
       }
 
