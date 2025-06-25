@@ -10,8 +10,11 @@ import type { Gif } from "@shared/schema";
 
 interface ScrapedFile {
   fileNumber: number;
-  gifData?: string;
-  pngData?: string;
+  gifData?: boolean;
+  pngData?: boolean;
+  gifPath?: string;
+  pngPath?: string;
+  staticImagePath?: string;
   success: boolean;
   error?: string;
 }
@@ -74,7 +77,7 @@ export default function Scraper() {
     tags: ["scraped"],
     createdAt: new Date(),
     updatedAt: new Date(),
-    staticImagePath: `/api/scraped/pngs/${scraped.fileNumber}.png`
+    staticImagePath: scraped.staticImagePath
   });
 
   return (

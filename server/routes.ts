@@ -184,9 +184,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const imgTags = document.querySelectorAll('img');
         console.log(`Found ${imgTags.length} img tags for file ${fileNumber}`);
 
-        // This is the small logo that appears on both pages - we want to skip it
+        // Save all PNG images found - we'll use the largest non-logo one as static
         const logoBase64Start = "iVBORw0KGgoAAAANSUhEUgAAAZAAAAGbCAYAAADqeMYPAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAE";
-        let pngCandidates = [];
+        let allPngs = [];
 
         for (const img of imgTags) {
           const src = img.getAttribute('src') || '';
@@ -197,22 +197,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log(`Found GIF data, length: ${gifData?.length}`);
           } else if (src.includes('data:image/png;base64,')) {
             const currentPngData = src.split('data:image/png;base64,')[1];
-            // Skip the small logo PNG
-            if (!currentPngData.startsWith(logoBase64Start)) {
-              pngCandidates.push(currentPngData);
-              console.log(`Found PNG candidate (not logo), length: ${currentPngData?.length}`);
-            } else {
-              console.log(`Skipped small logo PNG, length: ${currentPngData?.length}`);
-            }
+            allPngs.push({
+              data: currentPngData,
+              isLogo: currentPngData.startsWith(logoBase64Start),
+              length: currentPngData.length
+            });
+            console.log(`Found PNG, length: ${currentPngData?.length}, isLogo: ${currentPngData.startsWith(logoBase64Start)}`);
           }
         }
         
-        // Select the largest PNG (should be the static image)
-        if (pngCandidates.length > 0) {
-          pngData = pngCandidates.reduce((largest, current) => 
+        // Select the largest non-logo PNG as the static image
+        const nonLogoPngs = allPngs.filter(png => !png.isLogo);
+        if (nonLogoPngs.length > 0) {
+          pngData = nonLogoPngs.reduce((largest, current) => 
             current.length > largest.length ? current : largest
-          );
+          ).data;
           console.log(`Selected largest PNG (excluding logo), length: ${pngData.length}`);
+        } else if (allPngs.length > 0) {
+          // Fallback to any PNG if no non-logo found
+          pngData = allPngs[0].data;
+          console.log(`Using fallback PNG, length: ${pngData.length}`);
         }
       }
       
@@ -314,7 +318,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         gifData: gifData ? true : false,
         pngData: pngData ? true : false,
         gifPath: gifData ? `/api/scraped/gifs/${fileNumber}.gif` : null,
-        pngPath: pngData ? `/api/scraped/pngs/${fileNumber}.png` : null
+        pngPath: pngData ? `/api/scraped/pngs/${fileNumber}.png` : null,
+        staticImagePath: pngData ? `/api/scraped/pngs/${fileNumber}.png` : null
       });
 
     } catch (error) {
