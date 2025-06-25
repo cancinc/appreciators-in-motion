@@ -124,35 +124,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const fetch = (await import('node-fetch')).default;
       const { JSDOM } = await import('jsdom');
       
-      const IPFS_BASE_URL = "https://bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du.ipfs.dweb.link";
-      const url = `${IPFS_BASE_URL}/${fileNumber}.html`;
-      
-      console.log(`Attempting to fetch: ${url}`);
-      
       const gifPath = path.join(scraperGifDir, `${fileNumber}.gif`);
       const pngPath = path.join(scraperPngDir, `${fileNumber}.png`);
 
-      // Fetch the HTML page with user agent and follow redirects
-      const response = await fetch(url, { 
-        timeout: 30000,
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        },
-        redirect: 'follow'
-      });
+      // Try multiple IPFS gateways
+      const ipfsGateways = [
+        `https://gateway.pinata.cloud/ipfs/bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du/${fileNumber}.html`,
+        `https://cloudflare-ipfs.com/ipfs/bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du/${fileNumber}.html`,
+        `https://ipfs.io/ipfs/bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du/${fileNumber}.html`
+      ];
+
+      let response = null;
+      let html = null;
       
-      console.log(`Response status: ${response.status} for file ${fileNumber}`);
+      for (const url of ipfsGateways) {
+        try {
+          console.log(`Trying gateway: ${url}`);
+          response = await fetch(url, { 
+            timeout: 10000,
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            }
+          });
+          
+          if (response.ok) {
+            html = await response.text();
+            console.log(`Success with gateway, HTML length: ${html.length}`);
+            break;
+          }
+        } catch (error) {
+          console.log(`Gateway failed: ${url} - ${error.message}`);
+          continue;
+        }
+      }
       
-      if (!response.ok) {
+      if (!response || !response.ok || !html) {
         return res.status(404).json({ 
           fileNumber,
           success: false,
-          error: `File #${fileNumber} not found on server (HTTP ${response.status})`
+          error: `File #${fileNumber} not found on any IPFS gateway`
         });
       }
-
-      const html = await response.text();
-      console.log(`HTML length: ${html.length} for file ${fileNumber}`);
       
       const dom = new JSDOM(html);
       const document = dom.window.document;
