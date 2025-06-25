@@ -63,14 +63,6 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
                   <span>Appreciator</span>
                 </Button>
               </Link>
-              <Link href="/gallery">
-                <Button 
-                  variant={location === "/gallery" ? "default" : "ghost"} 
-                  size="sm"
-                  className="bg-[#fcb515] text-black">
-                  Gallery
-                </Button>
-              </Link>
             </nav>
 
             {/* Selected Counter */}
