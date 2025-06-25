@@ -73,6 +73,7 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
             )}
 
             {/* Global Toggle Button (Static) */}
+            {/*
             <Button 
               variant="outline" 
               size="sm"
@@ -91,12 +92,15 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
                 </>
               )}
             </Button>
+            */}
 
             {/* Upload Button */}
+            {/*
             <Button variant="outline" size="sm">
               <Upload className="h-4 w-4 mr-2" />
               Upload
             </Button>
+            */}
           </div>
         </div>
       </div>
