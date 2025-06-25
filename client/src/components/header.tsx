@@ -1,7 +1,8 @@
-import { Search, Upload, Image } from "lucide-react";
+import { Search, Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import Logo from "@/assets/logo.png";  // Import the logo image
 
 interface HeaderProps {
   searchQuery: string;
@@ -16,12 +17,12 @@ export default function Header({ searchQuery, onSearchChange, selectedCount }: H
         <div className="flex items-center justify-between h-16">
           {/* Logo and Title */}
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <Image className="h-6 w-6 text-primary-foreground" />
-            </div>
+            <img src={Logo} alt="Logo" className="w-10 h-10" />  {/* Use the imported logo image */}
             <div>
-              <h1 className="text-xl font-bold text-foreground">GIF Gallery</h1>
-              <p className="text-sm text-muted-foreground">Download & Share</p>
+              <h1 className="text-xl font-bold text-foreground">
+                ppreci<span role="img" aria-label="Type A emoji">🅰️</span>tors on the <span className="text-red-600">move</span>
+              </h1>
+              <p className="text-sm text-muted-foreground">take yours home</p>
             </div>
           </div>
 
@@ -49,7 +50,7 @@ export default function Header({ searchQuery, onSearchChange, selectedCount }: H
                 {selectedCount} selected
               </Badge>
             )}
-            
+
             {/* Upload Button */}
             <Button variant="outline" size="sm">
               <Upload className="h-4 w-4 mr-2" />
