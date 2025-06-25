@@ -14,6 +14,8 @@ interface HeaderProps {
 }
 
 export default function Header({ searchQuery, onSearchChange, selectedCount, showStatic, onToggleStatic }: HeaderProps) {
+  const [location] = useLocation();
+  
   return (
     <header className="sticky top-0 z-50 bg-card border-b shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -49,6 +51,21 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
 
           {/* Action Buttons */}
           <div className="flex items-center space-x-3">
+            {/* Navigation */}
+            <nav className="flex items-center space-x-2 mr-4">
+              <Link href="/">
+                <Button variant={location === "/" ? "default" : "ghost"} size="sm">
+                  Gallery
+                </Button>
+              </Link>
+              <Link href="/scraper">
+                <Button variant={location === "/scraper" ? "default" : "ghost"} size="sm">
+                  <Wrench className="h-4 w-4 mr-2" />
+                  Scraper
+                </Button>
+              </Link>
+            </nav>
+
             {/* Selected Counter */}
             {selectedCount > 0 && (
               <Badge variant="secondary">
