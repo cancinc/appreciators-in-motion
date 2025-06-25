@@ -1,13 +1,14 @@
-import { Search, Upload } from "lucide-react";
+import { Search, Upload, Image as ImageIcon, Play } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import Logo from "@/assets/logo.png";  // Import the logo image
 
 interface HeaderProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   selectedCount: number;
+  showStatic: boolean;
+  onToggleStatic: () => void;
 }
 
 export default function Header({ searchQuery, onSearchChange, selectedCount, showStatic, onToggleStatic }: HeaderProps) {
@@ -17,7 +18,9 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
         <div className="flex items-center justify-between h-16">
           {/* Logo and Title */}
           <div className="flex items-center space-x-3">
-            <img src={Logo} alt="Logo" className="w-10 h-10" />  {/* Use the imported logo image */}
+            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+              <ImageIcon className="h-6 w-6 text-primary-foreground" />
+            </div>
             <div>
               <h1 className="text-xl font-bold text-foreground">
                 Appreci<span role="img" aria-label="Type A emoji">🅰️</span>tors on the <span className="text-red-600">move</span>
@@ -51,6 +54,26 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
               </Badge>
             )}
 
+            {/* Global Toggle Button */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={onToggleStatic}
+              className="min-w-[100px]"
+            >
+              {showStatic ? (
+                <>
+                  <Play className="h-4 w-4 mr-2" />
+                  Show GIFs
+                </>
+              ) : (
+                <>
+                  <ImageIcon className="h-4 w-4 mr-2" />
+                  Show Static
+                </>
+              )}
+            </Button>
+            
             {/* Upload Button */}
             <Button variant="outline" size="sm">
               <Upload className="h-4 w-4 mr-2" />

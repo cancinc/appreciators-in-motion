@@ -87,6 +87,8 @@ export default function Gallery() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         selectedCount={selectedGifs.size}
+        showStatic={showStatic}
+        onToggleStatic={() => setShowStatic(!showStatic)}
       />
       
       
@@ -121,6 +123,7 @@ export default function Gallery() {
                 isSelected={isSelected(gif.id)}
                 onToggleSelection={() => toggleGifSelection(gif.id)}
                 onPreview={() => setPreviewGif(gif)}
+                showStatic={showStatic}
               />
             ))}
           </div>
