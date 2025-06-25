@@ -54,14 +54,14 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
             {/* Navigation */}
             <nav className="flex items-center space-x-2 mr-4">
               <Link href="/">
-                <Button variant={location === "/" ? "default" : "ghost"} size="sm">
-                  Gallery
+                <Button variant={location === "/" || location === "/scraper" ? "default" : "ghost"} size="sm">
+                  <Wrench className="h-4 w-4 mr-2" />
+                  Find my Ch. 1 Appreciator in Motion
                 </Button>
               </Link>
-              <Link href="/scraper">
-                <Button variant={location === "/scraper" ? "default" : "ghost"} size="sm">
-                  <Wrench className="h-4 w-4 mr-2" />
-                  Scraper
+              <Link href="/gallery">
+                <Button variant={location === "/gallery" ? "default" : "ghost"} size="sm">
+                  Gallery
                 </Button>
               </Link>
             </nav>

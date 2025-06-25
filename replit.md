@@ -106,4 +106,6 @@ migrations/      # Database migration files
 - June 24, 2025: Initial setup
 
 ## User Preferences
-Preferred communication style: Simple, everyday language.
+- Preferred communication style: Simple, everyday language
+- Search page should be the default landing page (not gallery)
+- "Scraper" button renamed to "Find my Ch. 1 Appreciator in Motion"
