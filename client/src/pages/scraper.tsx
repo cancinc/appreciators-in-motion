@@ -12,8 +12,10 @@ interface ScrapedFile {
   fileNumber: number;
   gifData?: boolean;
   pngData?: boolean;
+  logoData?: boolean;
   gifPath?: string;
   pngPath?: string;
+  logoPath?: string;
   staticImagePath?: string;
   success: boolean;
   error?: string;

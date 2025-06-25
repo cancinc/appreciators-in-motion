@@ -184,9 +184,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const imgTags = document.querySelectorAll('img');
         console.log(`Found ${imgTags.length} img tags for file ${fileNumber}`);
 
-        // Save all PNG images found - we'll use the largest non-logo one as static
+        // Save all images found - we'll create three separate files
         const logoBase64Start = "iVBORw0KGgoAAAANSUhEUgAAAZAAAAGbCAYAAADqeMYPAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAE";
-        let allPngs = [];
+        let logoData, largeStaticData;
 
         for (const img of imgTags) {
           const src = img.getAttribute('src') || '';
@@ -197,27 +197,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log(`Found GIF data, length: ${gifData?.length}`);
           } else if (src.includes('data:image/png;base64,')) {
             const currentPngData = src.split('data:image/png;base64,')[1];
-            allPngs.push({
-              data: currentPngData,
-              isLogo: currentPngData.startsWith(logoBase64Start),
-              length: currentPngData.length
-            });
-            console.log(`Found PNG, length: ${currentPngData?.length}, isLogo: ${currentPngData.startsWith(logoBase64Start)}`);
+            if (currentPngData.startsWith(logoBase64Start)) {
+              logoData = currentPngData;
+              console.log(`Found logo PNG, length: ${currentPngData?.length}`);
+            } else {
+              largeStaticData = currentPngData;
+              console.log(`Found large static PNG, length: ${currentPngData?.length}`);
+            }
           }
         }
         
-        // Select the largest non-logo PNG as the static image
-        const nonLogoPngs = allPngs.filter(png => !png.isLogo);
-        if (nonLogoPngs.length > 0) {
-          pngData = nonLogoPngs.reduce((largest, current) => 
-            current.length > largest.length ? current : largest
-          ).data;
-          console.log(`Selected largest PNG (excluding logo), length: ${pngData.length}`);
-        } else if (allPngs.length > 0) {
-          // Fallback to any PNG if no non-logo found
-          pngData = allPngs[0].data;
-          console.log(`Using fallback PNG, length: ${pngData.length}`);
-        }
+        // Use the large static image as primary PNG
+        pngData = largeStaticData;
       }
       
       // Extract data from specific elements if found
@@ -317,8 +308,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: true,
         gifData: gifData ? true : false,
         pngData: pngData ? true : false,
+        logoData: logoData ? true : false,
         gifPath: gifData ? `/api/scraped/gifs/${fileNumber}.gif` : null,
         pngPath: pngData ? `/api/scraped/pngs/${fileNumber}.png` : null,
+        logoPath: logoData ? `/api/scraped/logos/${fileNumber}.png` : null,
         staticImagePath: pngData ? `/api/scraped/pngs/${fileNumber}.png` : null
       });
 
@@ -370,6 +363,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error serving scraped PNG:', error);
       res.status(500).json({ message: 'Error serving scraped PNG' });
+    }
+  });
+
+  // Serve scraped logo PNG files
+  app.get('/api/scraped/logos/:filename', async (req, res) => {
+    try {
+      const { filename } = req.params;
+      const filePath = path.join(process.cwd(), 'uploads', 'scraped_logos', filename);
+      
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: 'Scraped logo not found' });
+      }
+
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      
+      const fileStream = fs.createReadStream(filePath);
+      fileStream.pipe(res);
+    } catch (error) {
+      console.error('Error serving scraped logo:', error);
+      res.status(500).json({ message: 'Error serving scraped logo' });
     }
   });
 

@@ -12,6 +12,8 @@ export const gifs = pgTable("gifs", {
   height: integer("height"),
   tokenId: integer("token_id"), // The actual token ID from filename
   staticFilename: text("static_filename"), // Corresponding PNG filename
+  staticImagePath: text("static_image_path"), // Path to static image for toggle
+  logoImagePath: text("logo_image_path"), // Path to logo image for three-way toggle
   tags: text("tags").array().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
