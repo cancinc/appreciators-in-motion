@@ -88,7 +88,7 @@ export default function Scraper() {
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="flex items-center justify-center gap-4 mb-4">
-            <Link href="/">
+            <Link href="/gallery">
               <Button variant="outline" size="sm">
                 Gallery
               </Button>

@@ -53,7 +53,7 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
           <div className="flex items-center space-x-3">
             {/* Navigation */}
             <nav className="flex items-center space-x-2 mr-4">
-              <Link href="/">
+              <Link href="/scraper">
                 <Button variant={location === "/" || location === "/scraper" ? "default" : "ghost"} size="sm">
                   <Wrench className="h-4 w-4 mr-2" />
                   Find my Ch. 1 Appreciator in Motion
