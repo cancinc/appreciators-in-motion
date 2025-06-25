@@ -170,6 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let gifData = null;
       let pngData = null;
+      let logoData = null;
 
       // Look for specific elements with src="originalImage" (PNG) and src="gifImage" (GIF)
       const originalImage = document.querySelector('img[src="originalImage"]');
