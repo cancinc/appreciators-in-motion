@@ -149,7 +149,7 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
           </div>
         )}
 
-        {/* Static indicator */}
+        {/* Static indicator 
         {localShowStatic && hasStaticVersion && (
           <div className="absolute bottom-2 left-2 z-10">
             <div className="bg-background/80 text-xs px-2 py-1 rounded-md text-muted-foreground">
@@ -157,16 +157,18 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
             </div>
           </div>
         )}
+        */}
 
-        {/* Toggle available indicator */}
+        {/*}  --this needs to be commented out if below added back "Toggle available indicator" 
         {hasStaticVersion && !localShowStatic && (
           <div className="absolute bottom-2 left-2 z-10">
             <div className="bg-primary/80 text-xs px-2 py-1 rounded-md text-primary-foreground">
               Toggle Available
             </div>
           </div>
-        )}
-
+        )} 
+        */}
+        
         {/* Selection indicator */}
         {isSelected && (
           <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">

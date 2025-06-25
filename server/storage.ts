@@ -73,7 +73,7 @@ export class MemStorage implements IStorage {
           
           const gif: InsertGif = {
             filename,
-            originalName: `Token #${tokenId}`,
+            originalName: `Appreciator #${tokenId}`,
             fileSize: stats.size,
             mimeType: "image/gif",
             tokenId: parseInt(tokenId),
