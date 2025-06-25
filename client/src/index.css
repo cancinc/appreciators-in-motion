@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Floating animation for toggle button */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
 :root {
   --background: hsl(210, 20%, 98%);
   --foreground: hsl(224, 71.4%, 4.1%);
