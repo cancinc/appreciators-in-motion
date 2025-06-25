@@ -257,7 +257,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let success = false;
       const errors = [];
-      let logoData = null; // Declare at function scope
 
       // Save GIF if found
       if (gifData) {
