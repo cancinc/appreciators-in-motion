@@ -401,6 +401,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Browse scraped files endpoint
+  app.get('/api/scraped', async (req, res) => {
+    try {
+      const scraped = {
+        gifs: [],
+        pngs: [],
+        logos: []
+      };
+
+      // List GIF files
+      const gifDir = path.join(process.cwd(), 'uploads', 'scraped_gifs');
+      if (fs.existsSync(gifDir)) {
+        scraped.gifs = fs.readdirSync(gifDir).filter(f => f.endsWith('.gif'));
+      }
+
+      // List PNG files
+      const pngDir = path.join(process.cwd(), 'uploads', 'scraped_pngs');
+      if (fs.existsSync(pngDir)) {
+        scraped.pngs = fs.readdirSync(pngDir).filter(f => f.endsWith('.png'));
+      }
+
+      // List logo files
+      const logoDir = path.join(process.cwd(), 'uploads', 'scraped_logos');
+      if (fs.existsSync(logoDir)) {
+        scraped.logos = fs.readdirSync(logoDir).filter(f => f.endsWith('.png'));
+      }
+
+      res.json(scraped);
+    } catch (error) {
+      console.error('Error listing scraped files:', error);
+      res.status(500).json({ message: 'Error listing scraped files' });
+    }
+  });
+
   // Get all GIFs
   app.get('/api/gifs', async (req, res) => {
     try {

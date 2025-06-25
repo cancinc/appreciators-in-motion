@@ -21,10 +21,16 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
   const [localShowStatic, setLocalShowStatic] = useState(showStatic);
   const { toast } = useToast();
 
-  const hasStaticVersion = gif.staticFilename !== null;
-  const currentImageSrc = (localShowStatic && hasStaticVersion) 
-    ? `/api/static/${gif.staticFilename}` 
-    : `/api/gifs/${gif.filename}`;
+  // Determine correct API paths based on gif category
+  const isScraped = gif.category === 'scraped';
+  const hasStaticVersion = gif.staticFilename !== null || gif.staticImagePath !== null;
+  
+  const gifSrc = isScraped ? `/api/scraped/gifs/${gif.filename}` : `/api/gifs/${gif.filename}`;
+  const staticSrc = gif.staticImagePath || 
+    (isScraped ? `/api/scraped/pngs/${gif.filename.replace('.gif', '.png')}` : 
+     `/api/static/${gif.staticFilename || gif.filename.replace('.gif', '.png')}`);
+  
+  const currentImageSrc = (localShowStatic && hasStaticVersion) ? staticSrc : gifSrc;
   const currentImageType = (localShowStatic && hasStaticVersion) ? 'static' : 'animated';
 
   const formatFileSize = (bytes: number) => {
