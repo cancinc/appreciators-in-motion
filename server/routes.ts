@@ -260,7 +260,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             width: 0,
             height: 0,
             category: "scraped",
-            tags: ["scraped"]
+            tags: ["scraped"],
+            staticImagePath: pngData ? `/api/scraped/pngs/${fileNumber}.png` : undefined
           });
 
         } catch (error) {

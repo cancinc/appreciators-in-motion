@@ -74,6 +74,7 @@ export default function Scraper() {
     tags: ["scraped"],
     createdAt: new Date(),
     updatedAt: new Date(),
+    staticImagePath: `/api/scraped/pngs/${scraped.fileNumber}.png`
   });
 
   return (
