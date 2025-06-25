@@ -105,14 +105,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { originalname, filename, size, mimetype } = req.file;
-      const { category = 'uncategorized', tags = [] } = req.body;
+      const { tags = [] } = req.body;
 
       const gifData = {
         filename,
         originalName: originalname,
         fileSize: size,
         mimeType: mimetype,
-        category,
+        category: 'uncategorized',
         tags: Array.isArray(tags) ? tags : tags.split(',').map((t: string) => t.trim()),
       };
 
