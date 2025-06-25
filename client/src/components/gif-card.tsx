@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play, Eye, Download, Check, Image as ImageIcon } from "lucide-react";
+import { Play, Eye, Check, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,35 +41,7 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   };
 
-  const handleDownload = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    try {
-      const response = await fetch(`/api/gifs/${gif.id}/download`);
-      if (!response.ok) throw new Error('Download failed');
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = gif.originalName;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      
-      toast({
-        title: "Download started",
-        description: `Downloading ${gif.originalName}`,
-      });
-    } catch (error) {
-      console.error('Download error:', error);
-      toast({
-        title: "Download failed",
-        description: "There was an error downloading the file.",
-        variant: "destructive",
-      });
-    }
-  };
+
 
   const handleCardClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -196,28 +168,19 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
           </span>
         </div>
         
-        {/* Action Buttons */}
+        {/* Action Button */}
         <div className="flex items-center space-x-2">
           <Button
             variant="secondary"
             size="sm"
-            className="flex-1 text-xs"
+            className="w-full text-xs"
             onClick={(e) => {
               e.stopPropagation();
               onPreview();
             }}
           >
-            <Eye className="h-3 w-3 mr-1" />
-            Preview
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="flex-1 text-xs"
-            onClick={handleDownload}
-          >
-            <Download className="h-3 w-3 mr-1" />
-            Download
+            <Eye className="h-3 w-3 mr-2" />
+            Large Preview
           </Button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Download, Share, Heart } from "lucide-react";
+import { X, Share, Heart } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { Gif } from "@shared/schema";
@@ -24,34 +24,7 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   };
 
-  const handleDownload = async () => {
-    try {
-      const response = await fetch(`/api/gifs/${gif.id}/download`);
-      if (!response.ok) throw new Error('Download failed');
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = gif.originalName;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      
-      toast({
-        title: "Download started",
-        description: `Downloading ${gif.originalName}`,
-      });
-    } catch (error) {
-      console.error('Download error:', error);
-      toast({
-        title: "Download failed",
-        description: "There was an error downloading the file.",
-        variant: "destructive",
-      });
-    }
-  };
+
 
   const handleShare = async () => {
     const url = `${window.location.origin}/api/gifs/${gif.filename}`;
@@ -111,7 +84,7 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
           <div className="flex items-center justify-center bg-muted rounded-xl min-h-96 relative">
             {!hasError ? (
               <img
-                src={`/api/gifs/${gif.filename}`}
+                src={gif.category === 'scraped' ? `/api/scraped/gifs/${gif.filename}` : `/api/gifs/${gif.filename}`}
                 alt={gif.originalName}
                 className="max-w-full max-h-96 object-contain rounded-xl"
                 onLoad={() => setIsLoading(false)}
@@ -148,11 +121,7 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
           
           <div className="flex items-center space-x-3">
             <Button variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button onClick={handleDownload}>
-              <Download className="h-4 w-4 mr-2" />
-              Download
+              Close
             </Button>
           </div>
         </div>

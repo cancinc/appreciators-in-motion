@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "wouter";
 import GifCard from "@/components/gif-card";
+import GifPreviewModal from "@/components/gif-preview-modal";
 import type { Gif } from "@shared/schema";
 
 interface ScrapedFile {
@@ -26,6 +27,7 @@ export default function Scraper() {
   const [isSearching, setIsSearching] = useState(false);
   const [scrapedFile, setScrapedFile] = useState<ScrapedFile | null>(null);
   const [error, setError] = useState<string>("");
+  const [previewGif, setPreviewGif] = useState<Gif | null>(null);
 
   const handleSearch = async () => {
     const num = parseInt(fileNumber);
@@ -184,7 +186,7 @@ export default function Scraper() {
                         gif={createGifFromScraped(scrapedFile)}
                         isSelected={false}
                         onToggleSelection={() => {}}
-                        onPreview={() => {}}
+                        onPreview={() => setPreviewGif(createGifFromScraped(scrapedFile))}
                         showStatic={false}
                       />
                     </div>
@@ -222,6 +224,15 @@ export default function Scraper() {
             </p>
           </CardContent>
         </Card>
+
+        {/* Preview Modal */}
+        {previewGif && (
+          <GifPreviewModal
+            gif={previewGif}
+            isOpen={!!previewGif}
+            onClose={() => setPreviewGif(null)}
+          />
+        )}
       </div>
     </div>
   );
