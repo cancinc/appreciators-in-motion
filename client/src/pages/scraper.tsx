@@ -180,8 +180,8 @@ export default function Scraper() {
                   </p>
                   
                   {/* Display the scraped GIF with toggle functionality */}
-                  <div className="flex justify-center">
-                    <div className="w-64">
+                  <div className="flex justify-center w-full">
+                    <div className="w-full max-w-[800px] mx-auto">
                       <GifCard
                         gif={createGifFromScraped(scrapedFile)}
                         isSelected={false}

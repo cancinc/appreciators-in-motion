@@ -69,7 +69,7 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
       </div>
 
       {/* Image Preview */}
-      <div className="aspect-square bg-muted relative overflow-hidden">
+      <div className="aspect-square bg-muted relative overflow-hidden w-full max-w-[800px] max-h-[800px]">
         {/* Bouncing Toggle Button with Appreciator Logo */}
         {hasStaticVersion && (
           <div className="absolute top-2 right-2 z-20">
