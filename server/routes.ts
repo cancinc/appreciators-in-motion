@@ -9,7 +9,7 @@ import archiver from "archiver";
 
 // Configure multer for file uploads
 const upload = multer({
-  dest: 'uploads/',
+  dest: 'attached_assets/',
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'image/gif') {
       cb(null, true);
