@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
+import logoPath from "@/assets/logo.png";
 
 
 interface HeaderProps {
@@ -22,8 +23,8 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
         <div className="flex items-center justify-between h-16">
           {/* Logo and Title */}
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <img src="/attached_assets/logo_1750826281071.png" alt="Custom Logo" className="h-6 w-6" />
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center">
+              <img src={logoPath} alt="Appreciators Logo" className="w-10 h-10 rounded-lg" />
             </div>
             <div>
               <h1 className="text-xl font-bold text-foreground">
