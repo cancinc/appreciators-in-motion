@@ -17,11 +17,12 @@ export default function Header({ searchQuery, onSearchChange, selectedCount }: H
         <div className="flex items-center justify-between h-16">
           {/* Logo and Title */}
           <div className="flex items-center space-x-3">
-            <div className="flex items-center">
-              <img src={Logo} alt="Logo" className="w-10 h-10" />  {/* Use the imported logo image */}
-              <h1 className="ml-2 text-xl font-bold text-foreground inline-flex items-center">
+            <img src={Logo} alt="Logo" className="w-10 h-10" />  {/* Use the imported logo image */}
+            <div>
+              <h1 className="text-xl font-bold text-foreground">
                 ppreci<span role="img" aria-label="Type A emoji">🅰️</span>tors on the <span className="text-red-600">move</span>
               </h1>
+              <p className="text-sm text-muted-foreground">take yours home</p>
             </div>
           </div>
 
