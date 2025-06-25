@@ -80,6 +80,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Serve the Appreciator logo
+  app.get('/api/assets/appreciator-logo.png', async (req, res) => {
+    try {
+      const filePath = path.join(process.cwd(), 'attached_assets', 'Appreciator-A_1750823446748.png');
+      
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: 'Logo not found' });
+      }
+
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
+      
+      const fileStream = fs.createReadStream(filePath);
+      fileStream.pipe(res);
+    } catch (error) {
+      console.error('Error serving logo:', error);
+      res.status(500).json({ message: 'Error serving logo' });
+    }
+  });
+
   // Get all GIFs
   app.get('/api/gifs', async (req, res) => {
     try {

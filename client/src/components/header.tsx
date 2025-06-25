@@ -2,7 +2,7 @@ import { Search, Upload, Image as ImageIcon, Play } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import logoImg from "@/assets/logo.png";
+
 
 interface HeaderProps {
   searchQuery: string;
@@ -55,23 +55,25 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
               </Badge>
             )}
 
-            {/* Global Toggle Button with Logo */}
-            <button
+            {/* Global Toggle Button (Static) */}
+            <Button 
+              variant="outline" 
+              size="sm"
               onClick={onToggleStatic}
-              className="flex items-center space-x-2 px-3 py-2 border border-border rounded-md hover:bg-accent hover:text-accent-foreground transition-colors duration-200"
-              style={{
-                animation: 'float 1s ease-in-out infinite'
-              }}
+              className="min-w-[100px]"
             >
-              <img 
-                src={logoImg} 
-                alt="Toggle" 
-                className="w-6 h-6" 
-              />
-              <span className="text-sm font-medium">
-                {showStatic ? 'Show GIFs' : 'Show Static'}
-              </span>
-            </button>
+              {showStatic ? (
+                <>
+                  <Play className="h-4 w-4 mr-2" />
+                  Show GIFs
+                </>
+              ) : (
+                <>
+                  <ImageIcon className="h-4 w-4 mr-2" />
+                  Show Static
+                </>
+              )}
+            </Button>
             
             {/* Upload Button */}
             <Button variant="outline" size="sm">

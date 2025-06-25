@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Gif } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
+// Use the API route for the logo
 
 interface GifCardProps {
   gif: Gif;
@@ -91,13 +92,14 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
 
       {/* Image Preview */}
       <div className="aspect-square bg-muted relative overflow-hidden">
-        {/* Toggle button for individual cards (if static version exists) */}
+        {/* Bouncing Toggle Button with Appreciator Logo */}
         {hasStaticVersion && (
           <div className="absolute top-2 right-2 z-20">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="h-8 w-8 p-0 bg-background/80 hover:bg-background/90 transition-all duration-200"
+            <button
+              className="h-10 w-10 p-0 bg-background/80 hover:bg-background/90 rounded-lg transition-all duration-200 border border-border/50"
+              style={{
+                animation: 'float 1s ease-in-out infinite'
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 setLocalShowStatic(!localShowStatic);
@@ -105,8 +107,12 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
                 setHasError(false);
               }}
             >
-              {localShowStatic ? <Play className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}
-            </Button>
+              <img 
+                src="/api/assets/appreciator-logo.png" 
+                alt="Toggle Static/GIF" 
+                className="w-8 h-8 object-contain mx-auto" 
+              />
+            </button>
           </div>
         )}
 
@@ -148,6 +154,15 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
           <div className="absolute bottom-2 left-2 z-10">
             <div className="bg-background/80 text-xs px-2 py-1 rounded-md text-muted-foreground">
               Static
+            </div>
+          </div>
+        )}
+
+        {/* Toggle available indicator */}
+        {hasStaticVersion && !localShowStatic && (
+          <div className="absolute bottom-2 left-2 z-10">
+            <div className="bg-primary/80 text-xs px-2 py-1 rounded-md text-primary-foreground">
+              Toggle Available
             </div>
           </div>
         )}
