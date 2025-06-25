@@ -175,6 +175,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let pngData = null;
 
       // Extract base64 image data
+      let pngCandidates = [];
+      
       for (const img of imgTags) {
         const src = img.getAttribute('src') || '';
         console.log(`Image src preview: ${src.substring(0, 100)}...`);
@@ -183,9 +185,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           gifData = src.split('data:image/gif;base64,')[1];
           console.log(`Found GIF data, length: ${gifData?.length}`);
         } else if (src.includes('data:image/png;base64,')) {
-          pngData = src.split('data:image/png;base64,')[1];
-          console.log(`Found PNG data, length: ${pngData?.length}`);
+          const currentPngData = src.split('data:image/png;base64,')[1];
+          pngCandidates.push(currentPngData);
+          console.log(`Found PNG candidate, length: ${currentPngData?.length}`);
         }
+      }
+      
+      // Select the largest PNG (static image) - skip the small thumbnail
+      if (pngCandidates.length > 0) {
+        pngData = pngCandidates.reduce((largest, current) => 
+          current.length > largest.length ? current : largest
+        );
+        console.log(`Selected largest PNG, length: ${pngData.length}`);
       }
       
       // Also check for PNG data in external script files
