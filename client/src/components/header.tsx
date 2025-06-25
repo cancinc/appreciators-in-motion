@@ -1,7 +1,8 @@
-import { Search, Upload, Image as ImageIcon, Play } from "lucide-react";
+import { Search, Upload, Image as ImageIcon, Play, Wrench } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Link, useLocation } from "wouter";
 
 
 interface HeaderProps {

@@ -100,6 +100,172 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Scraper endpoints
+  app.post('/api/scraper/search', async (req, res) => {
+    try {
+      const { fileNumber } = req.body;
+      
+      if (!fileNumber || fileNumber < 1 || fileNumber > 6666) {
+        return res.status(400).json({ error: 'Invalid file number. Must be between 1 and 6666.' });
+      }
+
+      // Create directories if they don't exist
+      const scraperGifDir = path.join(process.cwd(), 'uploads', 'scraped_gifs');
+      const scraperPngDir = path.join(process.cwd(), 'uploads', 'scraped_pngs');
+      
+      if (!fs.existsSync(scraperGifDir)) {
+        fs.mkdirSync(scraperGifDir, { recursive: true });
+      }
+      if (!fs.existsSync(scraperPngDir)) {
+        fs.mkdirSync(scraperPngDir, { recursive: true });
+      }
+
+      // Import required modules for scraping
+      const fetch = (await import('node-fetch')).default;
+      const { JSDOM } = await import('jsdom');
+      
+      const IPFS_BASE_URL = "https://bafybeickwlr4ehokq2nfdbqhhknzwg6kjbyjgfgkq373a3x2fmnqo5l5du.ipfs.nftstorage.link";
+      const url = `${IPFS_BASE_URL}/${fileNumber}.html`;
+      
+      const gifPath = path.join(scraperGifDir, `${fileNumber}.gif`);
+      const pngPath = path.join(scraperPngDir, `${fileNumber}.png`);
+
+      // Fetch the HTML page
+      const response = await fetch(url, { timeout: 30000 });
+      
+      if (!response.ok) {
+        return res.status(404).json({ 
+          fileNumber,
+          success: false,
+          error: `File #${fileNumber} not found on server`
+        });
+      }
+
+      const html = await response.text();
+      const dom = new JSDOM(html);
+      const document = dom.window.document;
+      const imgTags = document.querySelectorAll('img');
+
+      let gifData = null;
+      let pngData = null;
+
+      // Extract base64 image data
+      for (const img of imgTags) {
+        const src = img.getAttribute('src') || '';
+        if (src.includes('data:image/gif;base64,')) {
+          gifData = src.split('data:image/gif;base64,')[1];
+        } else if (src.includes('data:image/png;base64,')) {
+          pngData = src.split('data:image/png;base64,')[1];
+        }
+      }
+
+      let success = false;
+      const errors = [];
+
+      // Save GIF if found
+      if (gifData) {
+        try {
+          const buffer = Buffer.from(gifData, 'base64');
+          fs.writeFileSync(gifPath, buffer);
+          success = true;
+
+          // Add to storage
+          const newGif = await storage.createGif({
+            filename: `${fileNumber}.gif`,
+            originalName: `Scraped Token #${fileNumber}`,
+            fileSize: buffer.length,
+            width: 0,
+            height: 0,
+            category: "scraped",
+            tags: ["scraped"]
+          });
+
+        } catch (error) {
+          errors.push(`Failed to save GIF: ${error.message}`);
+        }
+      } else {
+        errors.push('No GIF data found in HTML');
+      }
+
+      // Save PNG if found
+      if (pngData) {
+        try {
+          const buffer = Buffer.from(pngData, 'base64');
+          fs.writeFileSync(pngPath, buffer);
+          success = true;
+        } catch (error) {
+          errors.push(`Failed to save PNG: ${error.message}`);
+        }
+      }
+
+      if (!success) {
+        return res.status(404).json({
+          fileNumber,
+          success: false,
+          error: errors.join('; ') || 'No image data found'
+        });
+      }
+
+      res.json({
+        fileNumber,
+        success: true,
+        gifData: gifData ? true : false,
+        pngData: pngData ? true : false,
+        gifPath: gifData ? `/api/scraped/gifs/${fileNumber}.gif` : null,
+        pngPath: pngData ? `/api/scraped/pngs/${fileNumber}.png` : null
+      });
+
+    } catch (error) {
+      console.error('Scraper error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Internal server error during scraping'
+      });
+    }
+  });
+
+  // Serve scraped GIF files
+  app.get('/api/scraped/gifs/:filename', async (req, res) => {
+    try {
+      const { filename } = req.params;
+      const filePath = path.join(process.cwd(), 'uploads', 'scraped_gifs', filename);
+      
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: 'Scraped GIF not found' });
+      }
+
+      res.setHeader('Content-Type', 'image/gif');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      
+      const fileStream = fs.createReadStream(filePath);
+      fileStream.pipe(res);
+    } catch (error) {
+      console.error('Error serving scraped GIF:', error);
+      res.status(500).json({ message: 'Error serving scraped GIF' });
+    }
+  });
+
+  // Serve scraped PNG files
+  app.get('/api/scraped/pngs/:filename', async (req, res) => {
+    try {
+      const { filename } = req.params;
+      const filePath = path.join(process.cwd(), 'uploads', 'scraped_pngs', filename);
+      
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: 'Scraped PNG not found' });
+      }
+
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      
+      const fileStream = fs.createReadStream(filePath);
+      fileStream.pipe(res);
+    } catch (error) {
+      console.error('Error serving scraped PNG:', error);
+      res.status(500).json({ message: 'Error serving scraped PNG' });
+    }
+  });
+
   // Get all GIFs
   app.get('/api/gifs', async (req, res) => {
     try {

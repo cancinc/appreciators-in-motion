@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import Gallery from "@/pages/gallery";
+import Scraper from "@/pages/scraper";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -12,6 +13,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Gallery} />
       <Route path="/gallery" component={Gallery} />
+      <Route path="/scraper" component={Scraper} />
       <Route component={NotFound} />
     </Switch>
   );
