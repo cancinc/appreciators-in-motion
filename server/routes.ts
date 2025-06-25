@@ -186,7 +186,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Save all images found - we'll create three separate files
         const logoBase64Start = "iVBORw0KGgoAAAANSUhEUgAAAZAAAAGbCAYAAADqeMYPAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAE";
-        let logoData, largeStaticData;
+        let largeStaticData;
 
         for (const img of imgTags) {
           const src = img.getAttribute('src') || '';
@@ -257,6 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let success = false;
       const errors = [];
+      let logoData = null; // Declare at function scope
 
       // Save GIF if found
       if (gifData) {
@@ -284,7 +285,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         errors.push('No GIF data found in HTML');
       }
 
-      // Save PNG if found
+      // Save large static PNG if found
       if (pngData) {
         try {
           const buffer = Buffer.from(pngData, 'base64');
@@ -292,6 +293,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           success = true;
         } catch (error) {
           errors.push(`Failed to save PNG: ${error.message}`);
+        }
+      }
+
+      // Save logo PNG if found
+      if (logoData) {
+        try {
+          const logoPath = path.join(process.cwd(), 'uploads', 'scraped_logos', `${fileNumber}.png`);
+          fs.mkdirSync(path.dirname(logoPath), { recursive: true });
+          const buffer = Buffer.from(logoData, 'base64');
+          fs.writeFileSync(logoPath, buffer);
+          console.log(`Logo PNG saved: ${logoPath}`);
+        } catch (error) {
+          errors.push(`Failed to save logo PNG: ${error.message}`);
         }
       }
 
