@@ -90,7 +90,8 @@ export default function Scraper() {
           <div className="flex items-center justify-center gap-4 mb-4">
             <Link href="/">
               <Button variant="outline" size="sm">
-                Gallery
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Gallery
               </Button>
             </Link>
           </div>
