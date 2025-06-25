@@ -23,7 +23,7 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
           {/* Logo and Title */}
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <img src="/attached_assets/logo_1750826281071.png" alt="Logo" className="h-6 w-6" />
+              <ImageIcon className="h-6 w-6 text-primary-foreground" />
             </div>
             <div>
               <h1 className="text-xl font-bold text-foreground">
