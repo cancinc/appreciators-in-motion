@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play, Eye, Download, Check } from "lucide-react";
+import { Play, Eye, Download, Check, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,12 +11,20 @@ interface GifCardProps {
   isSelected: boolean;
   onToggleSelection: () => void;
   onPreview: () => void;
+  showStatic?: boolean;
 }
 
-export default function GifCard({ gif, isSelected, onToggleSelection, onPreview }: GifCardProps) {
+export default function GifCard({ gif, isSelected, onToggleSelection, onPreview, showStatic = false }: GifCardProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [localShowStatic, setLocalShowStatic] = useState(showStatic);
   const { toast } = useToast();
+
+  const hasStaticVersion = gif.staticFilename !== null;
+  const currentImageSrc = (localShowStatic && hasStaticVersion) 
+    ? `/api/static/${gif.staticFilename}` 
+    : `/api/gifs/${gif.filename}`;
+  const currentImageType = (localShowStatic && hasStaticVersion) ? 'static' : 'animated';
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
@@ -81,12 +89,31 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview 
         </div>
       </div>
 
-      {/* GIF Preview */}
+      {/* Image Preview */}
       <div className="aspect-square bg-muted relative overflow-hidden">
+        {/* Toggle button for individual cards (if static version exists) */}
+        {hasStaticVersion && (
+          <div className="absolute top-2 right-2 z-20">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-8 w-8 p-0 bg-background/80 hover:bg-background/90 transition-all duration-200"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLocalShowStatic(!localShowStatic);
+                setIsLoading(true);
+                setHasError(false);
+              }}
+            >
+              {localShowStatic ? <Play className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}
+            </Button>
+          </div>
+        )}
+
         {!hasError ? (
           <img
-            src={`/api/gifs/${gif.filename}`}
-            alt={gif.originalName}
+            src={currentImageSrc}
+            alt={`${gif.originalName} (${currentImageType})`}
             className="w-full h-full object-cover"
             onLoad={() => setIsLoading(false)}
             onError={() => {
@@ -107,12 +134,23 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview 
           <div className="absolute inset-0 bg-muted animate-pulse" />
         )}
 
-        {/* Play overlay */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-all duration-200">
-          <div className="w-12 h-12 bg-background/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-200">
-            <Play className="h-5 w-5 text-foreground ml-0.5" />
+        {/* Play overlay - only show for GIF mode */}
+        {!localShowStatic && (
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-all duration-200">
+            <div className="w-12 h-12 bg-background/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-200">
+              <Play className="h-5 w-5 text-foreground ml-0.5" />
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Static indicator */}
+        {localShowStatic && hasStaticVersion && (
+          <div className="absolute bottom-2 left-2 z-10">
+            <div className="bg-background/80 text-xs px-2 py-1 rounded-md text-muted-foreground">
+              Static
+            </div>
+          </div>
+        )}
 
         {/* Selection indicator */}
         {isSelected && (

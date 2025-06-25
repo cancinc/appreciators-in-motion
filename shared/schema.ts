@@ -11,6 +11,7 @@ export const gifs = pgTable("gifs", {
   width: integer("width"),
   height: integer("height"),
   tokenId: integer("token_id"), // The actual token ID from filename
+  staticFilename: text("static_filename"), // Corresponding PNG filename
   tags: text("tags").array().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

@@ -16,6 +16,7 @@ export default function Gallery() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [previewGif, setPreviewGif] = useState<Gif | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [showStatic, setShowStatic] = useState(false);
   const { toast } = useToast();
 
   const { selectedGifs, toggleGifSelection, selectAllGifs, clearSelection, isSelected } = useGifSelection();

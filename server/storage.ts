@@ -38,6 +38,7 @@ export class MemStorage implements IStorage {
   private scanAttachedAssets() {
     try {
       const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
+      const staticAssetsPath = path.join(attachedAssetsPath, 'static_assets');
       
       if (!fs.existsSync(attachedAssetsPath)) {
         return;
@@ -45,6 +46,13 @@ export class MemStorage implements IStorage {
 
       const files = fs.readdirSync(attachedAssetsPath);
       const gifFiles = files.filter((file: string) => file.toLowerCase().endsWith('.gif'));
+
+      // Check if static_assets folder exists
+      const hasStaticAssets = fs.existsSync(staticAssetsPath);
+      let pngFiles: string[] = [];
+      if (hasStaticAssets) {
+        pngFiles = fs.readdirSync(staticAssetsPath).filter((file: string) => file.toLowerCase().endsWith('.png'));
+      }
 
       gifFiles.forEach((filename: string) => {
         const filePath = path.join(attachedAssetsPath, filename);
@@ -54,12 +62,22 @@ export class MemStorage implements IStorage {
           // Extract token ID from filename (works for both "1.gif" and "1_timestamp.gif" formats)
           const tokenId = filename.split('.')[0].split('_')[0];
           
+          // Find corresponding PNG file
+          let staticFilename = null;
+          if (hasStaticAssets) {
+            const correspondingPng = pngFiles.find(png => png.split('.')[0] === tokenId);
+            if (correspondingPng) {
+              staticFilename = correspondingPng;
+            }
+          }
+          
           const gif: InsertGif = {
             filename,
             originalName: `Token #${tokenId}`,
             fileSize: stats.size,
             mimeType: "image/gif",
-            category: "characters",
+            tokenId: parseInt(tokenId),
+            staticFilename,
             tags: ["token", "character", "nft", tokenId]
           };
 
@@ -77,6 +95,10 @@ export class MemStorage implements IStorage {
       });
 
       console.log(`Loaded ${gifFiles.length} GIF files from attached_assets`);
+      if (hasStaticAssets) {
+        const matchedStatic = Array.from(this.gifs.values()).filter(gif => gif.staticFilename).length;
+        console.log(`Found ${matchedStatic} matching static PNG files`);
+      }
     } catch (error) {
       console.error('Error scanning attached_assets:', error);
     }

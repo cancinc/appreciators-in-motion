@@ -10,7 +10,7 @@ interface HeaderProps {
   selectedCount: number;
 }
 
-export default function Header({ searchQuery, onSearchChange, selectedCount }: HeaderProps) {
+export default function Header({ searchQuery, onSearchChange, selectedCount, showStatic, onToggleStatic }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 bg-card border-b shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -59,6 +59,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Serve static PNG files from static_assets directory
+  app.get('/api/static/:filename', async (req, res) => {
+    try {
+      const { filename } = req.params;
+      const filePath = path.join(process.cwd(), 'attached_assets', 'static_assets', filename);
+      
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: 'Static file not found' });
+      }
+
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
+      
+      const fileStream = fs.createReadStream(filePath);
+      fileStream.pipe(res);
+    } catch (error) {
+      console.error('Error serving static image:', error);
+      res.status(500).json({ message: 'Error serving static file' });
+    }
+  });
+
   // Get all GIFs
   app.get('/api/gifs', async (req, res) => {
     try {
