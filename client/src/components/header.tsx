@@ -1,5 +1,4 @@
-import { Search, Upload } from "lucide-react";
-import Logo from "@/assets/logo.png";
+import { Search, Upload, Image } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +16,9 @@ export default function Header({ searchQuery, onSearchChange, selectedCount }: H
         <div className="flex items-center justify-between h-16">
           {/* Logo and Title */}
           <div className="flex items-center space-x-3">
-            <img src={Logo} alt="Logo" className="w-10 h-10" />
+            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+              <Image className="h-6 w-6 text-primary-foreground" />
+            </div>
             <div>
               <h1 className="text-xl font-bold text-foreground">GIF Gallery</h1>
               <p className="text-sm text-muted-foreground">Download & Share</p>
