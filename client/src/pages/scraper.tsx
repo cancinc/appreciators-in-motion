@@ -81,6 +81,14 @@ export default function Scraper() {
       <div className="space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
+          <div className="flex items-center justify-center gap-4 mb-4">
+            <Link href="/">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Gallery
+              </Button>
+            </Link>
+          </div>
           <h1 className="text-3xl font-bold"><span role="img" aria-label="Type A emoji">🅰️</span>ppreciate the Motion</h1>
           <p className="text-muted-foreground">
             Search and download individual GIFs from the Appreciators Chapter 1

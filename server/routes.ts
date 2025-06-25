@@ -132,8 +132,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const gifPath = path.join(scraperGifDir, `${fileNumber}.gif`);
       const pngPath = path.join(scraperPngDir, `${fileNumber}.png`);
 
-      // Fetch the HTML page
-      const response = await fetch(url, { timeout: 30000 });
+      // Fetch the HTML page with user agent and follow redirects
+      const response = await fetch(url, { 
+        timeout: 30000,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        },
+        redirect: 'follow'
+      });
       
       console.log(`Response status: ${response.status} for file ${fileNumber}`);
       
