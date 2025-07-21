@@ -25,9 +25,9 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
   const isScraped = false; // Remove category check since it doesn't exist in schema
   const hasStaticVersion = gif.staticFilename !== null || gif.staticImagePath !== null;
   
-  const gifSrc = isScraped ? `/api/scraped/gifs/${gif.filename}` : `/api/gifs/${gif.filename}`;
+  const gifSrc = gif.tokenId ? `/api/scraped/gifs/${gif.filename}` : `/api/gifs/${gif.filename}`;
   const staticSrc = gif.staticImagePath || 
-    (isScraped ? `/api/scraped/pngs/${gif.filename.replace('.gif', '.png')}` : 
+    (gif.tokenId ? `/api/scraped/pngs/${gif.filename.replace('.gif', '.png')}` : 
      `/api/static/${gif.staticFilename || gif.filename.replace('.gif', '.png')}`);
   
   const currentImageSrc = (localShowStatic && hasStaticVersion) ? staticSrc : gifSrc;

@@ -435,6 +435,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bulk download scraped files
+  app.post('/api/scraper/download-bulk', async (req, res) => {
+    try {
+      const { fileNumbers } = req.body;
+      
+      if (!fileNumbers || !Array.isArray(fileNumbers) || fileNumbers.length === 0) {
+        return res.status(400).json({ error: 'File numbers array is required' });
+      }
+
+      const archiver = (await import('archiver')).default;
+      const archive = archiver('zip', { zlib: { level: 9 } });
+
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Disposition', `attachment; filename="appreciators-${fileNumbers[0]}-${fileNumbers[fileNumbers.length - 1]}.zip"`);
+      
+      archive.pipe(res);
+
+      let addedFiles = 0;
+      const scraperGifDir = path.join(process.cwd(), 'uploads', 'scraped_gifs');
+      const scraperPngDir = path.join(process.cwd(), 'uploads', 'scraped_pngs');
+      const scraperLogoDir = path.join(process.cwd(), 'uploads', 'scraped_logos');
+
+      for (const fileNumber of fileNumbers) {
+        // Add GIF if it exists
+        const gifPath = path.join(scraperGifDir, `${fileNumber}.gif`);
+        if (fs.existsSync(gifPath)) {
+          archive.file(gifPath, { name: `gifs/${fileNumber}.gif` });
+          addedFiles++;
+        }
+
+        // Add PNG if it exists
+        const pngPath = path.join(scraperPngDir, `${fileNumber}.png`);
+        if (fs.existsSync(pngPath)) {
+          archive.file(pngPath, { name: `pngs/${fileNumber}.png` });
+          addedFiles++;
+        }
+
+        // Add logo if it exists
+        const logoPath = path.join(scraperLogoDir, `${fileNumber}.png`);
+        if (fs.existsSync(logoPath)) {
+          archive.file(logoPath, { name: `logos/${fileNumber}.png` });
+          addedFiles++;
+        }
+      }
+
+      if (addedFiles === 0) {
+        return res.status(404).json({ error: 'No files found for the specified numbers' });
+      }
+
+      archive.finalize();
+    } catch (error) {
+      console.error('Error creating bulk download:', error);
+      res.status(500).json({ error: 'Internal server error during bulk download' });
+    }
+  });
+
   // Get all GIFs
   app.get('/api/gifs', async (req, res) => {
     try {

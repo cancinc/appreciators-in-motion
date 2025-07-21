@@ -98,6 +98,13 @@ migrations/      # Database migration files
 ```
 
 ## Changelog
+- July 21, 2025: Added batch operations functionality for IPFS scraping
+  - Created new batch operations page (/batch) extending scraper functionality
+  - Added range search to find multiple Appreciators (1-6666) with progress tracking
+  - Implemented group downloads organizing scraped files into batches of 10
+  - Added bulk download API endpoint (/api/scraper/download-bulk) for ZIP file creation
+  - Removed favorite and share buttons from preview modal, fixed duplicate close buttons
+  - Added navigation menu with Gallery, Scraper, and Batch Downloads tabs
 - June 25, 2025: Implemented three-way image toggle system for scraped IPFS content
   - Added scraper functionality to extract GIF, large PNG, and small logo PNG from IPFS pages
   - Created separate API endpoints: /api/scraped/gifs/, /api/scraped/pngs/, /api/scraped/logos/
