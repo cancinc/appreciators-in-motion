@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { X, Share, Heart } from "lucide-react";
+import { X } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { Gif } from "@shared/schema";
-import { useToast } from "@/hooks/use-toast";
 
 interface GifPreviewModalProps {
   gif: Gif;
@@ -14,7 +13,6 @@ interface GifPreviewModalProps {
 export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModalProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
-  const { toast } = useToast();
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
@@ -24,44 +22,11 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   };
 
-
-
-  const handleShare = async () => {
-    const url = `${window.location.origin}/api/gifs/${gif.filename}`;
-    
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: gif.originalName,
-          text: `Check out this GIF: ${gif.originalName}`,
-          url: url,
-        });
-      } catch (error) {
-        // User cancelled the share
-      }
-    } else {
-      // Fallback to copying URL to clipboard
-      try {
-        await navigator.clipboard.writeText(url);
-        toast({
-          title: "Link copied",
-          description: "GIF link has been copied to clipboard.",
-        });
-      } catch (error) {
-        toast({
-          title: "Share failed",
-          description: "Could not copy link to clipboard.",
-          variant: "destructive",
-        });
-      }
-    }
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
+        <div className="p-6 border-b">
           <div>
             <h3 className="text-lg font-semibold">{gif.originalName}</h3>
             <p className="text-sm text-muted-foreground">
@@ -69,14 +34,6 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
               {formatFileSize(gif.fileSize)}
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="h-8 w-8 p-0"
-          >
-            <X className="h-4 w-4" />
-          </Button>
         </div>
 
         {/* Modal Content */}
@@ -84,7 +41,7 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
           <div className="flex items-center justify-center bg-muted rounded-xl min-h-96 relative">
             {!hasError ? (
               <img
-                src={gif.category === 'scraped' ? `/api/scraped/gifs/${gif.filename}` : `/api/gifs/${gif.filename}`}
+                src={`/api/gifs/${gif.filename}`}
                 alt={gif.originalName}
                 className="max-w-full max-h-96 object-contain rounded-xl"
                 onLoad={() => setIsLoading(false)}
@@ -107,23 +64,10 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-between p-6 border-t bg-muted/50">
-          <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="sm" onClick={handleShare}>
-              <Share className="h-4 w-4 mr-2" />
-              Share
-            </Button>
-            <Button variant="ghost" size="sm">
-              <Heart className="h-4 w-4 mr-2" />
-              Add to Favorites
-            </Button>
-          </div>
-          
-          <div className="flex items-center space-x-3">
-            <Button variant="outline" onClick={onClose}>
-              Close
-            </Button>
-          </div>
+        <div className="flex justify-end p-6 border-t bg-muted/50">
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

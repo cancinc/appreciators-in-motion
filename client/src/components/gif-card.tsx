@@ -22,7 +22,7 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
   const { toast } = useToast();
 
   // Determine correct API paths based on gif category
-  const isScraped = gif.category === 'scraped';
+  const isScraped = false; // Remove category check since it doesn't exist in schema
   const hasStaticVersion = gif.staticFilename !== null || gif.staticImagePath !== null;
   
   const gifSrc = isScraped ? `/api/scraped/gifs/${gif.filename}` : `/api/gifs/${gif.filename}`;

@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import Gallery from "@/pages/gallery";
 import Scraper from "@/pages/scraper";
+import BatchOperations from "@/pages/batch-operations";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/" component={Scraper} />
       <Route path="/gallery" component={Gallery} />
       <Route path="/scraper" component={Scraper} />
+      <Route path="/batch" component={BatchOperations} />
       <Route component={NotFound} />
     </Switch>
   );

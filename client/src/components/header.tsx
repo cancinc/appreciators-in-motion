@@ -1,4 +1,4 @@
-import { Search, Upload, Image as ImageIcon, Play, Wrench } from "lucide-react";
+import { Search, Upload, Image as ImageIcon, Play, Wrench, Package, Grid } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -58,10 +58,25 @@ export default function Header({ searchQuery, onSearchChange, selectedCount, sho
                 <Button 
                   variant={location === "/" || location === "/scraper" ? "default" : "ghost"} 
                   size="sm"
-                  className="bg-[#fcb515] text-black">
+                  className={location === "/" || location === "/scraper" ? "bg-[#fcb515] text-black" : ""}>
                   <Wrench className="h-4 w-4 mr-2" />
-                  <span>Find my Ch. 1</span>
-                  <span>Appreciator</span>
+                  Find my Ch. 1 Appreciator
+                </Button>
+              </Link>
+              <Link href="/gallery">
+                <Button 
+                  variant={location === "/gallery" ? "default" : "ghost"} 
+                  size="sm">
+                  <Grid className="h-4 w-4 mr-2" />
+                  Gallery
+                </Button>
+              </Link>
+              <Link href="/batch">
+                <Button 
+                  variant={location === "/batch" ? "default" : "ghost"} 
+                  size="sm">
+                  <Package className="h-4 w-4 mr-2" />
+                  Batch Downloads
                 </Button>
               </Link>
             </nav>
