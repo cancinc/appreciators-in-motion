@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { Gif } from "@shared/schema";
+import { getAttachedAssetUrl } from "@/lib/asset-utils";
 
 interface GifPreviewModalProps {
   gif: Gif;
@@ -41,7 +42,7 @@ export default function GifPreviewModal({ gif, isOpen, onClose }: GifPreviewModa
           <div className="flex items-center justify-center bg-muted rounded-xl min-h-96 relative">
             {!hasError ? (
               <img
-                src={`/api/gifs/${gif.filename}`}
+                src={gif.tokenId ? `/api/scraped/gifs/${gif.filename}` : getAttachedAssetUrl(gif.filename)}
                 alt={gif.originalName}
                 className="max-w-full max-h-96 object-contain rounded-xl"
                 onLoad={() => setIsLoading(false)}

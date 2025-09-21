@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { staticGifs } from "@/data/static-gifs";
+import { getAttachedAssetUrl } from "@/lib/asset-utils";
 
 export default function Gallery() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -58,7 +59,7 @@ export default function Gallery() {
         if (gif) {
           // Create download link for individual files  
           const link = document.createElement('a');
-          link.href = `./attached_assets/${gif.filename}`;
+          link.href = getAttachedAssetUrl(gif.filename);
           link.download = gif.filename;
           link.click();
         }

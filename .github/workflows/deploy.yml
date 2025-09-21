@@ -33,14 +33,15 @@ jobs:
         run: npm ci
         
       - name: Build static site
-        run: npm run build:static
+        run: npx vite build --base="/${{ github.event.repository.name }}/"
         env:
           NODE_ENV: production
           
-      - name: Copy static assets to build directory
+      - name: Copy static assets and setup SPA fallback
         run: |
-          mkdir -p dist/attached_assets
-          cp -r attached_assets/* dist/attached_assets/
+          mkdir -p dist/public/attached_assets
+          cp -r attached_assets/* dist/public/attached_assets/
+          cp dist/public/index.html dist/public/404.html
           
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -48,7 +49,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: './dist/public'
 
   deploy:
     environment:

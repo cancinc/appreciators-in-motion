@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Gif } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-// Use the API route for the logo
+import { getAttachedAssetUrl, getStaticAssetUrl } from "@/lib/asset-utils";
 
 interface GifCardProps {
   gif: Gif;
@@ -25,11 +25,11 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
   const isScraped = false; // Remove category check since it doesn't exist in schema
   const hasStaticVersion = gif.staticFilename !== null || gif.staticImagePath !== null;
   
-  // For GitHub Pages static deployment - use @assets imports
-  const gifSrc = gif.tokenId ? `/api/scraped/gifs/${gif.filename}` : `./attached_assets/${gif.filename}`;
+  // For GitHub Pages static deployment - use base-aware URLs
+  const gifSrc = gif.tokenId ? `/api/scraped/gifs/${gif.filename}` : getAttachedAssetUrl(gif.filename);
   const staticSrc = gif.staticImagePath || 
     (gif.tokenId ? `/api/scraped/pngs/${gif.filename.replace('.gif', '.png')}` : 
-     `./attached_assets/static_assets/${gif.staticFilename || gif.filename.replace('.gif', '.png')}`);
+     getStaticAssetUrl(gif.staticFilename || gif.filename.replace('.gif', '.png')));
   
   const currentImageSrc = (localShowStatic && hasStaticVersion) ? staticSrc : gifSrc;
   const currentImageType = (localShowStatic && hasStaticVersion) ? 'static' : 'animated';
@@ -87,7 +87,7 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
               }}
             >
               <img 
-                src="./attached_assets/logo.png" 
+                src={getAttachedAssetUrl("logo.png")} 
                 alt="Toggle Static/GIF" 
                 className="w-8 h-8 object-contain mx-auto" 
               />
