@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import Gallery from "@/pages/gallery";
-import StaticHome from "@/pages/static-home";
+import { StaticHome } from "@/pages";
 import NotFound from "@/pages/not-found";
 
 function Router() {

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Gallery, Info, Github } from "lucide-react";
+import { Images, Info, Github } from "lucide-react";
 import { Link } from "wouter";
 
 export default function StaticHome() {
@@ -55,7 +55,7 @@ export default function StaticHome() {
           <Card>
             <CardHeader className="text-center">
               <CardTitle className="flex items-center justify-center gap-2">
-                <Gallery className="h-5 w-5" />
+                <Images className="h-5 w-5" />
                 Browse the Gallery
               </CardTitle>
               <CardDescription>
@@ -65,7 +65,7 @@ export default function StaticHome() {
             <CardContent className="text-center">
               <Link href="/gallery">
                 <Button size="lg" className="w-full max-w-xs">
-                  <Gallery className="h-4 w-4 mr-2" />
+                  <Images className="h-4 w-4 mr-2" />
                   View Gallery
                 </Button>
               </Link>
