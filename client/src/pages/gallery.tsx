@@ -1,15 +1,13 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
 import type { Gif } from "@shared/schema";
 import Header from "@/components/header";
-// import FilterBar from "@/components/filter-bar";
 import GifCard from "@/components/gif-card";
 import GifPreviewModal from "@/components/gif-preview-modal";
 import { useGifSelection } from "@/hooks/use-gif-selection";
 import { Button } from "@/components/ui/button";
 import { Download, Loader2 } from "lucide-react";
-import { downloadBulkGifs } from "@/lib/download-utils";
 import { useToast } from "@/hooks/use-toast";
+import { staticGifs } from "@/data/static-gifs";
 
 export default function Gallery() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -21,20 +19,25 @@ export default function Gallery() {
 
   const { selectedGifs, toggleGifSelection, selectAllGifs, clearSelection, isSelected } = useGifSelection();
 
-  const { data: gifs = [], isLoading, error } = useQuery<Gif[]>({
-    queryKey: ['/api/gifs', { search: searchQuery, category: selectedCategory }],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      if (searchQuery) params.append('search', searchQuery);
-      if (selectedCategory !== 'all') params.append('category', selectedCategory);
-      
-      const response = await fetch(`/api/gifs?${params}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch GIFs');
-      }
-      return response.json();
-    },
-  });
+  // Filter static data based on search and category for GitHub Pages
+  const filteredGifs = useMemo(() => {
+    let filtered = staticGifs;
+    
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(gif => 
+        gif.originalName.toLowerCase().includes(query) ||
+        gif.filename.toLowerCase().includes(query) ||
+        (gif.tags && gif.tags.some(tag => tag.toLowerCase().includes(query)))
+      );
+    }
+    
+    return filtered;
+  }, [searchQuery]);
+  
+  const gifs = filteredGifs;
+  const isLoading = false;
+  const error = null;
 
   const handleBulkDownload = async () => {
     if (selectedGifs.size === 0) {
@@ -46,19 +49,31 @@ export default function Gallery() {
       return;
     }
 
+    // For static deployment, download individual files
     setIsDownloading(true);
     try {
-      await downloadBulkGifs(Array.from(selectedGifs));
+      const selectedArray = Array.from(selectedGifs);
+      for (const gifId of selectedArray) {
+        const gif = gifs.find(g => g.id === gifId);
+        if (gif) {
+          // Create download link for individual files  
+          const link = document.createElement('a');
+          link.href = `./attached_assets/${gif.filename}`;
+          link.download = gif.filename;
+          link.click();
+        }
+      }
+      
       toast({
-        title: "Download started",
-        description: `Downloading ${selectedGifs.size} GIFs as a ZIP file.`,
+        title: "Downloads started",
+        description: `Started downloading ${selectedGifs.size} GIFs individually.`,
       });
       clearSelection();
     } catch (error) {
-      console.error('Bulk download error:', error);
+      console.error('Download error:', error);
       toast({
         title: "Download failed",
-        description: "There was an error creating the download. Please try again.",
+        description: "There was an error starting the downloads. Please try again.",
         variant: "destructive",
       });
     } finally {

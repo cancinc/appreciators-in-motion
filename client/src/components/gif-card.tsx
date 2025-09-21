@@ -25,10 +25,11 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
   const isScraped = false; // Remove category check since it doesn't exist in schema
   const hasStaticVersion = gif.staticFilename !== null || gif.staticImagePath !== null;
   
-  const gifSrc = gif.tokenId ? `/api/scraped/gifs/${gif.filename}` : `/api/gifs/${gif.filename}`;
+  // For GitHub Pages static deployment - use @assets imports
+  const gifSrc = gif.tokenId ? `/api/scraped/gifs/${gif.filename}` : `./attached_assets/${gif.filename}`;
   const staticSrc = gif.staticImagePath || 
     (gif.tokenId ? `/api/scraped/pngs/${gif.filename.replace('.gif', '.png')}` : 
-     `/api/static/${gif.staticFilename || gif.filename.replace('.gif', '.png')}`);
+     `./attached_assets/static_assets/${gif.staticFilename || gif.filename.replace('.gif', '.png')}`);
   
   const currentImageSrc = (localShowStatic && hasStaticVersion) ? staticSrc : gifSrc;
   const currentImageType = (localShowStatic && hasStaticVersion) ? 'static' : 'animated';
@@ -86,7 +87,7 @@ export default function GifCard({ gif, isSelected, onToggleSelection, onPreview,
               }}
             >
               <img 
-                src="/api/assets/appreciator-logo.png" 
+                src="./attached_assets/logo.png" 
                 alt="Toggle Static/GIF" 
                 className="w-8 h-8 object-contain mx-auto" 
               />

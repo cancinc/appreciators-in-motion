@@ -74,14 +74,16 @@ export default function Scraper() {
     id: scraped.fileNumber,
     filename: `${scraped.fileNumber}.gif`,
     originalName: `Appreciator #${scraped.fileNumber}`,
-    fileSize: 0, // We don't have size info from the search
-    width: 0,
-    height: 0,
-    category: "scraped",
+    fileSize: 0,
+    mimeType: "image/gif",
+    width: null,
+    height: null,
+    tokenId: scraped.fileNumber,
+    staticFilename: scraped.pngData ? `${scraped.fileNumber}.png` : null,
+    staticImagePath: scraped.staticImagePath || null,
+    logoImagePath: scraped.logoPath || null,
     tags: ["scraped"],
     createdAt: new Date(),
-    updatedAt: new Date(),
-    staticImagePath: scraped.staticImagePath
   });
 
   return (
