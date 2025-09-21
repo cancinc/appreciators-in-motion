@@ -5,17 +5,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import Gallery from "@/pages/gallery";
-import Scraper from "@/pages/scraper";
-import BatchOperations from "@/pages/batch-operations";
+import StaticHome from "@/pages/static-home";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Scraper} />
+      <Route path="/" component={StaticHome} />
       <Route path="/gallery" component={Gallery} />
-      <Route path="/scraper" component={Scraper} />
-      <Route path="/batch" component={BatchOperations} />
       <Route component={NotFound} />
     </Switch>
   );
