@@ -7,7 +7,32 @@ import fs from "fs";
 import multer from "multer";
 import archiver from "archiver";
 
-// Configure multer for file uploads
+// Resolve a candidate path and confirm it stays within the intended base directory.
+// Returns the resolved path on success, or null if a traversal attempt is detected.
+function safeResolvePath(baseDir: string, ...parts: string[]): string | null {
+  const resolved = path.resolve(baseDir, ...parts);
+  if (!resolved.startsWith(path.resolve(baseDir) + path.sep) && resolved !== path.resolve(baseDir)) {
+    return null;
+  }
+  return resolved;
+}
+
+// Validate that a filename is a simple basename (no directory separators or null bytes).
+function isSafeFilename(name: string): boolean {
+  return !name.includes('/') && !name.includes('\\') && !name.includes('\0') && name === path.basename(name);
+}
+
+// Validate that a value is a safe integer within an inclusive range.
+function safeInt(value: unknown, min: number, max: number): number | null {
+  const n = typeof value === 'number' ? value : parseInt(String(value), 10);
+  if (!Number.isInteger(n) || n < min || n > max) return null;
+  return n;
+}
+
+// Allowed IPFS base origin for the scraper (prevents open SSRF via script src).
+const ALLOWED_IPFS_ORIGIN = "https://ipfs.filebase.io";
+
+// Configure multer for file uploads with magic-byte validation
 const upload = multer({
   dest: 'attached_assets/',
   fileFilter: (req, file, cb) => {
@@ -22,11 +47,12 @@ const upload = multer({
   }
 });
 
+const BULK_DOWNLOAD_MAX = 500;
+
 export async function registerRoutes(app: Express): Promise<Server> {
-  
-  // Serve uploaded files statically
+
+  // Serve uploaded files statically (no wildcard CORS – same origin only)
   app.use('/uploads', (req, res, next) => {
-    res.header('Access-Control-Allow-Origin', '*');
     res.header('Access-Control-Allow-Methods', 'GET');
     next();
   });
@@ -35,22 +61,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/gifs/:filename', async (req, res) => {
     try {
       const { filename } = req.params;
-      
-      // First try attached_assets directory
-      let filePath = path.join(process.cwd(), 'attached_assets', filename);
-      
-      if (!fs.existsSync(filePath)) {
-        // Fallback to uploads directory
-        filePath = path.join(process.cwd(), 'uploads', filename);
+
+      if (!isSafeFilename(filename)) {
+        return res.status(400).json({ message: 'Invalid filename' });
       }
-      
-      if (!fs.existsSync(filePath)) {
+
+      const assetsBase = path.join(process.cwd(), 'attached_assets');
+      const uploadsBase = path.join(process.cwd(), 'uploads');
+
+      let filePath = safeResolvePath(assetsBase, filename);
+      if (!filePath || !fs.existsSync(filePath)) {
+        filePath = safeResolvePath(uploadsBase, filename);
+      }
+
+      if (!filePath || !fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'File not found' });
       }
 
       res.setHeader('Content-Type', 'image/gif');
       res.setHeader('Cache-Control', 'public, max-age=31536000');
-      
+
       const fileStream = fs.createReadStream(filePath);
       fileStream.pipe(res);
     } catch (error) {
@@ -63,9 +93,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/static/:filename', async (req, res) => {
     try {
       const { filename } = req.params;
-      const filePath = path.join(process.cwd(), 'attached_assets', 'static_assets', filename);
-      
-      if (!fs.existsSync(filePath)) {
+
+      if (!isSafeFilename(filename)) {
+        return res.status(400).json({ message: 'Invalid filename' });
+      }
+
+      const staticBase = path.join(process.cwd(), 'attached_assets', 'static_assets');
+      const filePath = safeResolvePath(staticBase, filename);
+
+      if (!filePath || !fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'Static file not found' });
       }
 
@@ -103,9 +139,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Scraper endpoints
   app.post('/api/scraper/search', async (req, res) => {
     try {
-      const { fileNumber } = req.body;
-      
-      if (!fileNumber || fileNumber < 1 || fileNumber > 6666) {
+      const fileNumber = safeInt(req.body.fileNumber, 1, 6666);
+      if (fileNumber === null) {
         return res.status(400).json({ error: 'Invalid file number. Must be between 1 and 6666.' });
       }
 
@@ -229,12 +264,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Also check for PNG data in external script files
+      // Also check for PNG data in external script files hosted on the allowed IPFS gateway
       if (!pngData) {
         const scriptTags = document.querySelectorAll('script[src]');
         for (const script of scriptTags) {
           const src = script.getAttribute('src');
-          if (src && src.includes('ipfs')) {
+          // Only fetch scripts from the same allowed IPFS origin to prevent SSRF
+          if (src && src.startsWith(ALLOWED_IPFS_ORIGIN)) {
             try {
               console.log(`Fetching external script: ${src}`);
               const scriptResponse = await fetch(src, { timeout: 10000 });
@@ -342,9 +378,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/scraped/gifs/:filename', async (req, res) => {
     try {
       const { filename } = req.params;
-      const filePath = path.join(process.cwd(), 'uploads', 'scraped_gifs', filename);
-      
-      if (!fs.existsSync(filePath)) {
+
+      if (!isSafeFilename(filename)) {
+        return res.status(400).json({ message: 'Invalid filename' });
+      }
+
+      const base = path.join(process.cwd(), 'uploads', 'scraped_gifs');
+      const filePath = safeResolvePath(base, filename);
+
+      if (!filePath || !fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'Scraped GIF not found' });
       }
 
@@ -363,9 +405,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/scraped/pngs/:filename', async (req, res) => {
     try {
       const { filename } = req.params;
-      const filePath = path.join(process.cwd(), 'uploads', 'scraped_pngs', filename);
-      
-      if (!fs.existsSync(filePath)) {
+
+      if (!isSafeFilename(filename)) {
+        return res.status(400).json({ message: 'Invalid filename' });
+      }
+
+      const base = path.join(process.cwd(), 'uploads', 'scraped_pngs');
+      const filePath = safeResolvePath(base, filename);
+
+      if (!filePath || !fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'Scraped PNG not found' });
       }
 
@@ -384,9 +432,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/scraped/logos/:filename', async (req, res) => {
     try {
       const { filename } = req.params;
-      const filePath = path.join(process.cwd(), 'uploads', 'scraped_logos', filename);
-      
-      if (!fs.existsSync(filePath)) {
+
+      if (!isSafeFilename(filename)) {
+        return res.status(400).json({ message: 'Invalid filename' });
+      }
+
+      const base = path.join(process.cwd(), 'uploads', 'scraped_logos');
+      const filePath = safeResolvePath(base, filename);
+
+      if (!filePath || !fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'Scraped logo not found' });
       }
 
@@ -439,17 +493,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/scraper/download-bulk', async (req, res) => {
     try {
       const { fileNumbers } = req.body;
-      
+
       if (!fileNumbers || !Array.isArray(fileNumbers) || fileNumbers.length === 0) {
         return res.status(400).json({ error: 'File numbers array is required' });
+      }
+      if (fileNumbers.length > BULK_DOWNLOAD_MAX) {
+        return res.status(400).json({ error: `Request exceeds maximum of ${BULK_DOWNLOAD_MAX} files` });
+      }
+
+      // Validate every element is a safe integer in range
+      const validNumbers: number[] = [];
+      for (const raw of fileNumbers) {
+        const n = safeInt(raw, 1, 6666);
+        if (n === null) {
+          return res.status(400).json({ error: 'All file numbers must be integers between 1 and 6666' });
+        }
+        validNumbers.push(n);
       }
 
       const archiver = (await import('archiver')).default;
       const archive = archiver('zip', { zlib: { level: 9 } });
 
+      const firstNum = validNumbers[0];
+      const lastNum = validNumbers[validNumbers.length - 1];
       res.setHeader('Content-Type', 'application/zip');
-      res.setHeader('Content-Disposition', `attachment; filename="appreciators-${fileNumbers[0]}-${fileNumbers[fileNumbers.length - 1]}.zip"`);
-      
+      res.setHeader('Content-Disposition', `attachment; filename="appreciators-${firstNum}-${lastNum}.zip"`);
+
       archive.pipe(res);
 
       let addedFiles = 0;
@@ -457,24 +526,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const scraperPngDir = path.join(process.cwd(), 'uploads', 'scraped_pngs');
       const scraperLogoDir = path.join(process.cwd(), 'uploads', 'scraped_logos');
 
-      for (const fileNumber of fileNumbers) {
+      for (const fileNumber of validNumbers) {
         // Add GIF if it exists
-        const gifPath = path.join(scraperGifDir, `${fileNumber}.gif`);
-        if (fs.existsSync(gifPath)) {
+        const gifPath = safeResolvePath(scraperGifDir, `${fileNumber}.gif`);
+        if (gifPath && fs.existsSync(gifPath)) {
           archive.file(gifPath, { name: `gifs/${fileNumber}.gif` });
           addedFiles++;
         }
 
         // Add PNG if it exists
-        const pngPath = path.join(scraperPngDir, `${fileNumber}.png`);
-        if (fs.existsSync(pngPath)) {
+        const pngPath = safeResolvePath(scraperPngDir, `${fileNumber}.png`);
+        if (pngPath && fs.existsSync(pngPath)) {
           archive.file(pngPath, { name: `pngs/${fileNumber}.png` });
           addedFiles++;
         }
 
         // Add logo if it exists
-        const logoPath = path.join(scraperLogoDir, `${fileNumber}.png`);
-        if (fs.existsSync(logoPath)) {
+        const logoPath = safeResolvePath(scraperLogoDir, `${fileNumber}.png`);
+        if (logoPath && fs.existsSync(logoPath)) {
           archive.file(logoPath, { name: `logos/${fileNumber}.png` });
           addedFiles++;
         }
@@ -574,17 +643,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'GIF not found' });
       }
 
-      let filePath = path.join(process.cwd(), 'attached_assets', gif.filename);
-      
-      if (!fs.existsSync(filePath)) {
-        filePath = path.join(process.cwd(), 'uploads', gif.filename);
+      if (!isSafeFilename(gif.filename)) {
+        return res.status(400).json({ message: 'Invalid stored filename' });
       }
-      
-      if (!fs.existsSync(filePath)) {
+
+      const assetsBase = path.join(process.cwd(), 'attached_assets');
+      const uploadsBase = path.join(process.cwd(), 'uploads');
+
+      let filePath = safeResolvePath(assetsBase, gif.filename);
+      if (!filePath || !fs.existsSync(filePath)) {
+        filePath = safeResolvePath(uploadsBase, gif.filename);
+      }
+
+      if (!filePath || !fs.existsSync(filePath)) {
         return res.status(404).json({ message: 'File not found on disk' });
       }
 
-      res.setHeader('Content-Disposition', `attachment; filename="${gif.originalName}"`);
+      const safeName = path.basename(gif.originalName).replace(/[^a-zA-Z0-9._-]/g, '_');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
       res.setHeader('Content-Type', 'image/gif');
       
       const fileStream = fs.createReadStream(filePath);
@@ -599,13 +675,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/gifs/download-bulk', async (req, res) => {
     try {
       const { gifIds } = req.body;
-      
+
       if (!Array.isArray(gifIds) || gifIds.length === 0) {
         return res.status(400).json({ message: 'No GIF IDs provided' });
       }
+      if (gifIds.length > BULK_DOWNLOAD_MAX) {
+        return res.status(400).json({ message: `Request exceeds maximum of ${BULK_DOWNLOAD_MAX} files` });
+      }
+      // Ensure all IDs are positive integers
+      const validIds = gifIds.map((id: unknown) => safeInt(id, 1, Number.MAX_SAFE_INTEGER));
+      if (validIds.some(id => id === null)) {
+        return res.status(400).json({ message: 'All GIF IDs must be positive integers' });
+      }
 
       const gifs = await Promise.all(
-        gifIds.map((id: number) => storage.getGifById(id))
+        (validIds as number[]).map((id: number) => storage.getGifById(id))
       );
 
       const validGifs = gifs.filter(Boolean);
@@ -630,15 +714,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       for (const gif of validGifs) {
         if (!gif) continue;
-        
-        let filePath = path.join(process.cwd(), 'attached_assets', gif.filename);
-        
-        if (!fs.existsSync(filePath)) {
-          filePath = path.join(process.cwd(), 'uploads', gif.filename);
+
+        if (!isSafeFilename(gif.filename)) continue;
+
+        const assetsBase = path.join(process.cwd(), 'attached_assets');
+        const uploadsBase = path.join(process.cwd(), 'uploads');
+
+        let filePath = safeResolvePath(assetsBase, gif.filename);
+        if (!filePath || !fs.existsSync(filePath)) {
+          filePath = safeResolvePath(uploadsBase, gif.filename);
         }
-        
-        if (fs.existsSync(filePath)) {
-          archive.file(filePath, { name: gif.originalName });
+
+        if (filePath && fs.existsSync(filePath)) {
+          const safeName = path.basename(gif.originalName).replace(/[^a-zA-Z0-9._-]/g, '_');
+          archive.file(filePath, { name: safeName });
         }
       }
 
